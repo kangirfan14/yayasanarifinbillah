@@ -1,0 +1,2612 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Rute Arak-Arakan Tajug Gede 2027 - @karangsariculture</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        html, body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #0b191c;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            touch-action: none;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Efek kilap berulang pada kotak logo judul */
+        .logo-shimmer-box {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-shimmer-box::after {
+            content: "";
+            position: absolute;
+            top: -40%;
+            left: -130%;
+            width: 65%;
+            height: 180%;
+            background: linear-gradient(
+                115deg,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.55) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: skewX(-20deg);
+            animation: logoShimmerSweep 3.2s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        @keyframes logoShimmerSweep {
+            0% { left: -130%; }
+            55% { left: 160%; }
+            100% { left: 160%; }
+        }
+
+        /* Label 3D overlay di atas peta */
+        #labels-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 5;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .map-pin {
+            position: absolute;
+            transform: translate(-50%, -100%);
+            pointer-events: auto;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.16s ease, opacity 0.2s ease;
+            will-change: transform, left, top;
+        }
+
+        .map-pin:hover {
+            transform: translate(-50%, -108%) scale(1.05);
+            z-index: 20;
+        }
+
+        .map-pin-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            font-size: 10px;
+            font-weight: 800;
+            line-height: 1.1;
+            white-space: nowrap;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+        }
+
+        .map-pin-stem {
+            width: 2px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .map-pin-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+        }
+
+        .street-tag-3d {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            padding: 2px 7px;
+            border-radius: 6px;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #ecfdf5;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            backdrop-filter: blur(4px);
+            white-space: nowrap;
+            pointer-events: none;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+            will-change: transform, left, top;
+        }
+
+        /* Kompas mata angin dinamis */
+        .compass-dial {
+            width: 72px;
+            height: 72px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.86);
+            border: 2px solid rgba(255, 255, 255, 0.22);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .compass-rose {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            will-change: transform;
+        }
+
+        .compass-dir {
+            position: absolute;
+            font-size: 10px;
+            font-weight: 900;
+            line-height: 1;
+            transform: translate(-50%, -50%);
+        }
+
+        .compass-u { top: 11px; left: 50%; color: #fbbf24; }
+        .compass-s { bottom: 1px; left: 50%; color: #cbd5e1; }
+        .compass-b { top: 50%; left: 10px; color: #38bdf8; }
+        .compass-t { top: 50%; right: 0px; color: #cbd5e1; }
+
+        /* Scrollbar halus untuk daftar rute */
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.35);
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(20, 184, 166, 0.55);
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Container Canvas Utama 3D -->
+    <div id="canvas-container"></div>
+
+    <!-- Container Label Titik & Nama Jalan 3D -->
+    <div id="labels-overlay"></div>
+
+    <!-- UI HUD UTAMA -->
+    <div id="main-hud" class="fixed inset-0 z-10 pointer-events-none flex flex-col justify-between p-3 sm:p-5">
+        <!-- Baris Atas: Judul Utama (Kiri) & Kompas Dinamis (Kanan) -->
+        <div class="flex items-start justify-between gap-2">
+            <!-- Judul Utama & Logo Kilap -->
+            <div class="pointer-events-auto flex items-center gap-2.5 sm:gap-3 bg-slate-900/85 backdrop-blur-md border border-white/15 rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 shadow-2xl max-w-[74vw] sm:max-w-xl">
+                <div class="logo-shimmer-box w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-700 border border-amber-300/60 flex items-center justify-center shrink-0 shadow-inner">
+                    <img
+                        id="event-logo-img"
+                        src="logo yayasan.png"
+                        alt="logo yayasan.png"
+                        onerror="this.onerror=null;this.src='https://arifinbillah.web.id/logo%20yayasan.png';"
+                        class="w-full h-full object-cover rounded-xl"
+                    />
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-xs sm:text-base md:text-lg font-black text-white tracking-tight leading-tight truncate">
+                        RUTE ARAK ARAKAN TAJUG GEDE 2027
+                    </h1>
+                    <p class="text-[10px] sm:text-xs font-semibold text-teal-300 truncate">
+                        Dibuat oleh @karangsariculture
+                    </p>
+                </div>
+            </div>
+
+            <!-- Kompas Mata Angin Dinamis -->
+            <div class="pointer-events-auto flex flex-col items-center gap-1 shrink-0">
+                <div class="compass-dial" title="Kompas Mata Angin Dinamis">
+                    <div id="compass-rose" class="compass-rose">
+                        <span class="compass-dir compass-u">U</span>
+                        <span class="compass-dir compass-t">T</span>
+                        <span class="compass-dir compass-s">S</span>
+                        <span class="compass-dir compass-b">B</span>
+                        <svg viewBox="0 0 64 64" class="w-11 h-11 absolute inset-0 m-auto">
+                            <!-- Jarum Utara (Emas) -->
+                            <polygon points="32,8 36,32 28,32" fill="#facc15" />
+                            <!-- Jarum Selatan (Abu) -->
+                            <polygon points="32,56 36,32 28,32" fill="#64748b" />
+                            <circle cx="32" cy="32" r="4.5" fill="#0f172a" stroke="#ffffff" stroke-width="1.5" />
+                        </svg>
+                    </div>
+                </div>
+                <span id="compass-facing-label" class="px-2 py-0.5 rounded-full bg-slate-900/85 border border-white/15 text-[10px] font-extrabold text-amber-300 shadow">
+                    Hadap: Barat
+                </span>
+            </div>
+        </div>
+
+        <!-- Baris Tengah: Panel Daftar 11 Rute (Kanan Desktop / Toggle Mobile) & Kartu Detail Checkpoint -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 my-auto pointer-events-none">
+            <!-- Kartu Detail Titik / Checkpoint Terpilih -->
+            <div id="checkpoint-card" class="hidden pointer-events-auto w-full sm:w-80 bg-slate-900/92 backdrop-blur-md border border-teal-400/35 rounded-2xl p-3.5 sm:p-4 text-white shadow-2xl">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <span id="card-step-badge" class="inline-block px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-teal-500/25 text-teal-300 border border-teal-400/30 mb-1">
+                            TITIK 01
+                        </span>
+                        <h2 id="card-title" class="text-sm sm:text-base font-extrabold text-white leading-snug">
+                            Judul Titik
+                        </h2>
+                    </div>
+                    <button id="btn-close-card" type="button" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 flex items-center justify-center shrink-0 transition" aria-label="Tutup detail">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+                <p id="card-desc" class="text-xs text-slate-300 mt-2 leading-relaxed"></p>
+                <div id="card-landmark" class="mt-2.5 pt-2.5 border-t border-white/10 text-[11px] font-semibold text-amber-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span></span>
+                </div>
+            </div>
+
+            <!-- Panel Daftar 11 Titik Rute -->
+            <div id="route-list-panel" class="hidden sm:flex pointer-events-auto flex-col w-full sm:w-72 max-h-44 sm:max-h-80 bg-slate-900/88 backdrop-blur-md border border-white/15 rounded-2xl p-2.5 sm:p-3 text-white shadow-2xl ml-auto transition-all duration-300">
+                <div class="flex items-center justify-between px-1 pb-2 border-b border-white/10 mb-2">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-300">
+                        Urutan Rute (11 Titik)
+                    </span>
+                    <button id="btn-hide-list" type="button" class="text-[11px] font-bold text-slate-300 hover:text-white px-2 py-0.5 rounded-lg bg-white/10 hover:bg-white/20 flex items-center gap-1 transition" title="Sembunyikan Urutan Rute">
+                        <i class="fa-solid fa-eye-slash text-[10px]"></i>
+                        <span>Hide</span>
+                    </button>
+                </div>
+                <div id="checklist-items" class="overflow-y-auto custom-scroll space-y-1 pr-0.5"></div>
+            </div>
+        </div>
+
+        <!-- Baris Bawah: Kontrol Perspektif 3D, Pawai & Tombol Masuk ke Maps -->
+        <div class="flex flex-col items-center gap-2 pointer-events-none">
+            <div class="pointer-events-auto flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 bg-slate-900/88 backdrop-blur-md border border-white/15 rounded-2xl p-1.5 sm:p-2 shadow-2xl max-w-full">
+                <button id="btn-toggle-play" type="button" class="px-3 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold text-[11px] sm:text-xs flex items-center gap-1.5 transition shadow">
+                    <i id="play-icon" class="fa-solid fa-pause"></i>
+                    <span id="play-text">Jeda Pawai</span>
+                </button>
+
+                <button id="btn-cam-tajug" type="button" class="px-2.5 sm:px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] sm:text-xs flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-mosque text-amber-300"></i>
+                    <span>Tampak Depan Tajug</span>
+                </button>
+
+                <button id="btn-cam-poster" type="button" class="px-2.5 sm:px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] sm:text-xs flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-map text-teal-300"></i>
+                    <span>Tampak Poster</span>
+                </button>
+
+                <button id="btn-cam-follow" type="button" class="px-2.5 sm:px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] sm:text-xs flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-person-walking text-sky-300"></i>
+                    <span>Ikuti Rombongan</span>
+                </button>
+
+                <button id="btn-toggle-list" type="button" class="px-2.5 sm:px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-[11px] sm:text-xs flex items-center gap-1.5 transition">
+                    <i id="toggle-list-icon" class="fa-solid fa-eye-slash text-amber-300"></i>
+                    <span id="toggle-list-text">Sembunyikan Rute</span>
+                </button>
+
+                <button id="btn-enter-maps-flow" type="button" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-[11px] sm:text-xs flex items-center gap-1.5 transition shadow-lg">
+                    <i class="fa-solid fa-gamepad"></i>
+                    <span>Masuk ke Maps</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PEMILIHAN KARAKTER KHAS JAWA (SEBELUM MASUK MODE JELAJAH MAPS) -->
+    <div id="character-select-modal" class="hidden fixed inset-0 z-30 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 pointer-events-auto">
+        <div class="w-full max-w-2xl bg-slate-900 border border-white/15 rounded-3xl p-4 sm:p-6 text-white shadow-2xl max-h-[90vh] overflow-y-auto custom-scroll">
+            <div class="flex items-start justify-between gap-3 pb-3 border-b border-white/10">
+                <div>
+                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-400/20 text-amber-300 border border-amber-400/30 mb-1">
+                        JELAJAH JALAN 3D • @KARANGSARICULTURE
+                    </span>
+                    <h2 class="text-lg sm:text-xl font-black text-white">Pilih Karakter Khas Jawa</h2>
+                    <p class="text-xs text-slate-300 mt-0.5">
+                        Jelajahi seluruh ruas jalan di denah dengan karakter berkaki, efek suara langkah &amp; loncat, serta 4 pilihan musik.
+                    </p>
+                </div>
+                <button id="btn-close-char-modal" type="button" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-200 transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Riwayat Karakter Terakhir -->
+            <div id="char-history-banner" class="hidden mt-3 px-3 py-2 rounded-xl bg-teal-950/70 border border-teal-500/30 text-[11px] text-teal-200 flex items-center justify-between gap-2">
+                <span><i class="fa-solid fa-clock-rotate-left text-amber-300 mr-1.5"></i>Riwayat karakter terakhir: <strong id="char-history-name" class="text-white">-</strong></span>
+                <span class="text-[10px] text-teal-300 font-semibold">Tersimpan otomatis</span>
+            </div>
+
+            <!-- Grid 4 Karakter (2 Pria, 2 Wanita) -->
+            <div id="character-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4"></div>
+
+            <!-- Tombol Mulai Bermain di Maps -->
+            <div class="mt-5 pt-3 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div class="text-[11px] text-slate-300">
+                    Karakter terpilih: <strong id="selected-char-summary" class="text-amber-300">Bagas</strong>
+                </div>
+                <button id="btn-start-game-walk" type="button" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-gradient-to-r from-teal-400 to-emerald-500 hover:from-teal-300 hover:to-emerald-400 text-slate-950 font-black text-xs sm:text-sm shadow-xl flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-play"></i>
+                    <span>Mulai Jelajah Maps</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HUD MODE BERMAIN / JELAJAH MAPS (ALA ROBLOX) -->
+    <div id="game-play-hud" class="hidden fixed inset-0 z-20 pointer-events-none">
+        <!-- Baris Atas Mode Game -->
+        <div class="p-3 sm:p-5 flex flex-wrap items-start justify-between gap-2">
+            <div class="pointer-events-auto bg-slate-900/90 backdrop-blur-md border border-teal-400/35 rounded-2xl px-3.5 py-2.5 text-white shadow-2xl">
+                <div class="flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span class="text-xs sm:text-sm font-black text-amber-300" id="hud-active-char-name">Bagas</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-teal-200 font-bold">Mode Jalan</span>
+                </div>
+                <p class="text-[10px] sm:text-[11px] text-slate-300 mt-0.5">
+                    Pergerakan dibatasi aman di atas badan jalan.
+                </p>
+            </div>
+
+            <!-- Kontrol Kamera Game & Musik Game -->
+            <div class="pointer-events-auto flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <button id="btn-game-cam-mode" type="button" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-white/15 text-white font-bold text-[11px] sm:text-xs flex items-center gap-1.5 shadow-xl transition">
+                    <i class="fa-solid fa-video text-sky-300"></i>
+                    <span id="game-cam-mode-label">Kamera: Belakang</span>
+                </button>
+
+                <button id="btn-game-change-char" type="button" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-white/15 text-white font-bold text-[11px] sm:text-xs flex items-center gap-1.5 shadow-xl transition">
+                    <i class="fa-solid fa-user-group text-amber-300"></i>
+                    <span>Ganti Karakter</span>
+                </button>
+
+                <button id="btn-game-music-toggle-panel" type="button" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-white/15 text-white font-bold text-[11px] sm:text-xs flex items-center gap-1.5 shadow-xl transition">
+                    <i class="fa-solid fa-music text-emerald-300"></i>
+                    <span>Musik (4)</span>
+                </button>
+
+                <button id="btn-exit-game-mode" type="button" class="px-3 py-2 rounded-xl bg-rose-500/90 hover:bg-rose-500 text-white font-extrabold text-[11px] sm:text-xs flex items-center gap-1.5 shadow-xl transition">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Keluar</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Panel Pemutar 4 Musik Khusus Mode Game -->
+        <div id="game-music-panel" class="hidden pointer-events-auto fixed top-20 right-3 sm:right-5 w-72 bg-slate-900/95 backdrop-blur-md border border-white/15 rounded-2xl p-3.5 text-white shadow-2xl z-30">
+            <div class="flex items-center justify-between pb-2 border-b border-white/10">
+                <span class="text-xs font-black text-emerald-300 flex items-center gap-1.5">
+                    <i class="fa-solid fa-headphones"></i>
+                    <span>Musik Jelajah (4 Slot)</span>
+                </span>
+                <button id="btn-close-gmusic" type="button" class="text-slate-300 hover:text-white text-xs">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="gmusic-track-list" class="mt-2.5 space-y-1.5"></div>
+
+            <div class="mt-3 pt-2.5 border-t border-white/10 flex items-center gap-2">
+                <button id="btn-gmusic-playpause" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs flex items-center gap-1.5 transition">
+                    <i id="gmusic-play-icon" class="fa-solid fa-play"></i>
+                    <span id="gmusic-play-label">Putar</span>
+                </button>
+                <div class="flex-1">
+                    <div class="flex justify-between text-[10px] text-slate-300 font-semibold mb-0.5">
+                        <span>Volume</span>
+                        <span id="gmusic-vol-label">70%</span>
+                    </div>
+                    <input id="gmusic-vol" type="range" min="0" max="100" value="70" class="w-full accent-emerald-400 cursor-pointer" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Virtual Joystick Kiri Bawah (Maju / Mundur / Kiri / Kanan) -->
+        <div class="fixed bottom-6 left-6 sm:bottom-8 sm:left-8 pointer-events-auto">
+            <div id="joystick-base" class="relative w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-slate-950/75 border-2 border-white/25 backdrop-blur-md shadow-2xl flex items-center justify-center touch-none">
+                <span class="absolute top-1.5 text-[9px] font-black text-white/45">MAJU</span>
+                <span class="absolute bottom-1.5 text-[9px] font-black text-white/45">MUNDUR</span>
+                <span class="absolute left-2 text-[9px] font-black text-white/45">KIRI</span>
+                <span class="absolute right-2 text-[9px] font-black text-white/45">KANAN</span>
+                <div id="joystick-knob" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-teal-300 to-emerald-500 border-2 border-white shadow-xl flex items-center justify-center text-slate-950 font-black pointer-events-none" style="transform: translate(0px, 0px);">
+                    <i class="fa-solid fa-arrows-up-down-left-right text-sm"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tombol Loncat Kanan Bawah -->
+        <div class="fixed bottom-6 right-6 sm:bottom-8 sm:right-8 flex flex-col items-center gap-2 pointer-events-auto">
+            <span class="px-2 py-0.5 rounded-full bg-slate-950/75 text-[10px] font-semibold text-teal-200 border border-white/10 hidden sm:inline">
+                WASD / Panah + Spasi
+            </span>
+            <button id="btn-jump-action" type="button" class="w-20 h-20 sm:w-22 sm:h-22 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 active:scale-95 text-slate-950 font-black text-xs sm:text-sm shadow-2xl border-4 border-white/80 flex flex-col items-center justify-center transition touch-none">
+                <i class="fa-solid fa-arrow-up text-lg leading-none mb-0.5"></i>
+                <span>LONCAT</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- OVERLAY GERBANG ADMIN 3D (SAAT TERKUNCI / OPENING LOADING TEAM PDD) -->
+    <div id="gate-stage-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/95 flex flex-col items-center justify-between p-5 sm:p-8 pointer-events-auto transition-opacity duration-700">
+        <!-- Canvas 3D Khusus Adegan 4 Tokoh (Minta Maaf / Team PDD) -->
+        <div id="gate-3d-canvas-wrap" class="absolute inset-0 w-full h-full z-0"></div>
+
+        <!-- Header Atas Overlay -->
+        <div id="gate-top-banner" class="relative z-10 text-center max-w-xl mt-2 sm:mt-4 pointer-events-none">
+            <span id="gate-badge-text" class="inline-block px-3.5 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-amber-400/20 text-amber-300 border border-amber-400/40 mb-2">
+                INFORMASI AKSES MAPS
+            </span>
+            <h2 id="gate-main-title" class="text-2xl sm:text-4xl font-black text-white tracking-tight drop-shadow-lg">
+                Akses Segera Dibuka
+            </h2>
+            <p id="gate-sub-desc" class="text-xs sm:text-sm text-teal-200 font-medium mt-1.5 drop-shadow">
+                Mohon maaf ya, fitur jelajah maps sedang dipersiapkan oleh tim @karangsari culture.
+            </p>
+        </div>
+
+        <!-- Bawah: Progress Bar Loading (Saat Terbuka) atau Tombol Balik Dulu Yuk (Saat Terkunci) -->
+        <div class="relative z-10 w-full max-w-md mb-3 sm:mb-6 flex flex-col items-center gap-3">
+            <!-- Indikator Peralatan PDD (Muncul saat MAPS_ACCESS_OPEN = true) -->
+            <div id="pdd-gear-tags" class="hidden flex-wrap justify-center gap-1.5 text-[10px] font-extrabold">
+                <span class="px-2.5 py-1 rounded-full bg-slate-900/85 text-sky-300 border border-sky-400/40"><i class="fa-solid fa-helicopter mr-1"></i>Bagas • Pilot Drone</span>
+                <span class="px-2.5 py-1 rounded-full bg-slate-900/85 text-amber-300 border border-amber-400/40"><i class="fa-solid fa-camera mr-1"></i>Danang • Kamera Pro</span>
+                <span class="px-2.5 py-1 rounded-full bg-slate-900/85 text-rose-300 border border-rose-400/40"><i class="fa-solid fa-mobile-screen-button mr-1"></i>Sekar • iPhone 17 Pro Max</span>
+                <span class="px-2.5 py-1 rounded-full bg-slate-900/85 text-emerald-300 border border-emerald-400/40"><i class="fa-solid fa-microphone-lines mr-1"></i>Nawang • Host &amp; Mic</span>
+            </div>
+
+            <!-- Bar Loading Team PDD -->
+            <div id="gate-loading-bar-wrap" class="hidden w-full bg-slate-900/90 border border-teal-400/40 rounded-2xl p-3 shadow-2xl">
+                <div class="flex justify-between text-[11px] font-extrabold text-teal-200 mb-1.5">
+                    <span>Menyiapkan Tim Dokumentasi...</span>
+                    <span id="gate-loading-pct" class="text-amber-300">0%</span>
+                </div>
+                <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div id="gate-loading-fill" class="h-full w-0 bg-gradient-to-r from-teal-400 via-amber-300 to-orange-400 transition-all duration-150"></div>
+                </div>
+            </div>
+
+            <!-- Tombol Balik Dulu Yuk (Muncul saat MAPS_ACCESS_OPEN = false) -->
+            <button id="btn-gate-back" type="button" class="hidden px-7 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-sm shadow-2xl border-2 border-white/70 transition transform active:scale-95 flex items-center gap-2">
+                <i class="fa-solid fa-arrow-left"></i>
+                <span>Balik Dulu Yuk</span>
+            </button>
+        </div>
+
+        <!-- Layar Fade Kredit Kedua: @karangsari culture x Fan Visual Media -->
+        <div id="collab-fade-screen" class="hidden fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center p-6 text-center opacity-0 transition-opacity duration-700 pointer-events-none">
+            <span class="text-[11px] font-extrabold uppercase tracking-[0.28em] text-teal-400 mb-3">
+                OFFICIAL COLLABORATION
+            </span>
+            <h3 class="text-2xl sm:text-5xl font-black tracking-tight text-white leading-tight">
+                <span class="text-amber-300">@karangsari culture</span>
+                <span class="block sm:inline text-teal-400 mx-2">x</span>
+                <span class="bg-gradient-to-r from-sky-300 via-white to-amber-200 bg-clip-text text-transparent">Fan Visual Media</span>
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-400 font-semibold mt-3">
+                Rute Arak-Arakan Tajug Gede 2027 • Siap Menjelajah!
+            </p>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * GERBANG KONTROL ADMIN (UBAH NILAI INI UNTUK MEMBUKA / MENUTUP FITUR MAPS):
+         * - true  : Fitur terbuka -> Muncul Loading 3D "Yuk Jadi Team PDD" (4 Tokoh
+         *           bawa Drone, Kamera, iPhone 17 Pro Max, Mic) -> Fade "@karangsari
+         *           culture x Fan Visual Media" -> Masuk ke Pilihan Karakter & Maps.
+         * - false : Fitur dikunci -> Muncul animasi 3D 4 tokoh gestur meminta maaf
+         *           dengan tulisan "Akses Segera Dibuka" & tombol "Balik Dulu Yuk".
+         * ============================================================================
+         */
+        const MAPS_ACCESS_OPEN = true;
+
+        /**
+         * KONFIGURASI 4 MUSIK KHUSUS DI DALAM MODE JELAJAH MAPS:
+         * Anda dapat mengisi `src` dengan URL file audio atau path lokal (.mp3, .wav, .ogg, .m4a, dll)
+         * dengan ukuran maupun durasi bebas.
+         */
+        const GAME_MUSIC_TRACKS = [
+            { id: 'gm1', title: 'Track 1 • Gamelan Arak-Arakan', subtitle: 'Nuansa Budaya Karangsari', src: '' },
+            { id: 'gm2', title: 'Track 2 • Rebana & Hadroh Pawai', subtitle: 'Irama Semarak Jalanan', src: '' },
+            { id: 'gm3', title: 'Track 3 • Tarling & Kroncong Desa', subtitle: 'Suasana Hangat Pantura', src: '' },
+            { id: 'gm4', title: 'Track 4 • Perkusi Karnaval Malam', subtitle: 'Energi Rombongan PDD', src: '' }
+        ];
+
+        /**
+         * 4 KARAKTER KHAS JAWA (2 PRIA, 2 WANITA)
+         */
+        const JAVANESE_CHARACTERS = [
+            {
+                id: 'bagas',
+                name: 'Bagas',
+                gender: 'Pria',
+                outfit: 'Batik Mega Mendung Biru & Celana Hitam',
+                skinColor: 0xc68652,
+                hairColor: 0x18181b,
+                shirtColor: 0x1d4ed8,
+                accentColor: 0xe0f2fe,
+                bottomColor: 0x1e293b,
+                hasBlangkon: false,
+                isFemale: false
+            },
+            {
+                id: 'danang',
+                name: 'Raden Danang',
+                gender: 'Pria',
+                outfit: 'Beskap Hitam, Blangkon & Jarik Cokelat',
+                skinColor: 0x8d5524,
+                hairColor: 0x111827,
+                shirtColor: 0x111827,
+                accentColor: 0xfacc15,
+                bottomColor: 0x78350f,
+                hasBlangkon: true,
+                isFemale: false
+            },
+            {
+                id: 'sekar',
+                name: 'Sekar',
+                gender: 'Wanita',
+                outfit: 'Kebaya Merah Marun & Kain Batik',
+                skinColor: 0xd99b66,
+                hairColor: 0x1f1612,
+                shirtColor: 0x9f1239,
+                accentColor: 0xfde68a,
+                bottomColor: 0x451a03,
+                hasBlangkon: false,
+                isFemale: true
+            },
+            {
+                id: 'nawang',
+                name: 'Nawang',
+                gender: 'Wanita',
+                outfit: 'Busana Batik Sogan Emas & Selendang',
+                skinColor: 0x9c6137,
+                hairColor: 0x171717,
+                shirtColor: 0xb45309,
+                accentColor: 0xfef08a,
+                bottomColor: 0x292524,
+                hasBlangkon: false,
+                isFemale: true
+            }
+        ];
+
+        /**
+         * DATA 11 TITIK RUTE KARNAVAL
+         */
+        const ROUTE_CHECKPOINTS = [
+            {
+                step: 1,
+                title: 'START, JL. Pontren Mukasyafah Arifin Billah (Tajug Gede)',
+                shortLabel: 'START • Tajug Gede',
+                pos: [-2, 0.3, 14.5],
+                badgeColor: '#16a34a',
+                landmark: 'Tajug Gede Karangsari',
+                desc: 'Titik pemberangkatan rombongan arak-arakan di depan Tajug Gede Karangsari ke arah utara menyusuri jalur pesantren.'
+            },
+            {
+                step: 2,
+                title: 'JL. Desa Karangsari',
+                shortLabel: '2. JL. Desa Karangsari',
+                pos: [-6.5, 0.3, 0],
+                badgeColor: '#0284c7',
+                landmark: 'Jalur Utama Desa Karangsari',
+                desc: 'Ruas jalan utama yang menghubungkan kawasan pesantren ke jalur barat, selatan, dan arah Pesalakan di timur.'
+            },
+            {
+                step: 3,
+                title: 'JL. Tegalan - Jelawe',
+                shortLabel: '3. Tegalan - Jelawe',
+                pos: [-16.5, 0.3, 12.5],
+                badgeColor: '#0d9488',
+                landmark: 'Koridor Tegalan - Jelawe',
+                desc: 'Rombongan bergerak ke selatan melewati kawasan Tegalan menuju Jelawe dan persimpangan gang JL. Lebak.'
+            },
+            {
+                step: 4,
+                title: 'JL. Krandon (Bakso Mang Slamet)',
+                shortLabel: '4. Krandon (Bakso Mang Slamet)',
+                pos: [1.5, 0.3, 33.2],
+                badgeColor: '#d97706',
+                landmark: 'Bakso Mang Slamet (Seberang Jalan)',
+                desc: 'Melintasi ruas jalan Krandon dengan patokan kuliner Bakso Mang Slamet di sisi seberang jalan.'
+            },
+            {
+                step: 5,
+                title: 'JL. Lebak (MI Miftahul Ulum)',
+                shortLabel: '5. JL. Lebak (MI Miftahul Ulum)',
+                pos: [11.2, 0.3, 27.5],
+                badgeColor: '#7c3aed',
+                landmark: 'MI Miftahul Ulum',
+                desc: 'Menyusuri tikungan dan ruas JL. Lebak dengan bangunan MI Miftahul Ulum di sisi kiri jalan.'
+            },
+            {
+                step: 6,
+                title: 'JL. Rengas Kobar - Megulu',
+                shortLabel: '6. Megulu - Reskob',
+                pos: [13.5, 0.3, 4.5],
+                badgeColor: '#2563eb',
+                landmark: 'Jalur Megulu - Reskob',
+                desc: 'Rombongan bergerak naik melewati perempatan arah Pesalakan menuju ruas Megulu dan Reskob.'
+            },
+            {
+                step: 7,
+                title: 'JL. Dukumulya - Penggung',
+                shortLabel: '7. Dukumulya - Penggung',
+                pos: [13.5, 0.3, -15.5],
+                badgeColor: '#0891b2',
+                landmark: 'Koridor Dukumulya - Penggung',
+                desc: 'Melanjutkan perjalanan ke utara menyusuri kawasan Dukumulya hingga tikungan Penggung.'
+            },
+            {
+                step: 8,
+                title: 'JL. Ki Gede Wesaguna (Depan Balai Desa Kertasari)',
+                shortLabel: '8. Balai Desa Kertasari',
+                pos: [-19.5, 0.3, -32.2],
+                badgeColor: '#ca8a04',
+                landmark: 'Balai Desa Kertasari & Capiturang',
+                desc: 'Berbelok ke barat melewati pertigaan Capiturang menuju depan Balai Desa Kertasari di JL. Ki Gede Wesaguna.'
+            },
+            {
+                step: 9,
+                title: 'JL. Kluwut',
+                shortLabel: '9. JL. Kluwut',
+                pos: [-32.2, 0.3, -16.5],
+                badgeColor: '#059669',
+                landmark: 'Jalur Sisi Barat JL. Kluwut',
+                desc: 'Rombongan berbelok ke selatan menyusuri ruas memanjang JL. Kluwut.'
+            },
+            {
+                step: 10,
+                title: 'JL. Desa Karangsari (Puskesmas)',
+                shortLabel: '10. Puskesmas Karangsari',
+                pos: [-31.8, 0.3, -1.2],
+                badgeColor: '#e11d48',
+                landmark: 'Puskesmas Karangsari (Bahu Jalan)',
+                desc: 'Memasuki belokan dari arah Kluwut ke Jalan Desa Karangsari dengan patokan Puskesmas di bahu jalan.'
+            },
+            {
+                step: 11,
+                title: 'FINISH, JL. Pontren Mukasyafah Arifin Billah (Tajug Gede)',
+                shortLabel: 'FINISH • Tajug Gede',
+                pos: [-2, 0.3, 11.2],
+                badgeColor: '#dc2626',
+                landmark: 'Tajug Gede Karangsari',
+                desc: 'Garis akhir arak-arakan kembali ke kawasan Tajug Gede Karangsari dengan tertib dan meriah.'
+            }
+        ];
+
+        const STREET_LABELS_3D = [
+            { text: 'JL. PONTREN MUKASYAFAH ARIFIN BILLAH', pos: [-2, 0.6, 8.2] },
+            { text: 'JL. DESA KARANGSARI', pos: [-11, 0.6, -1.6] },
+            { text: 'ARAH PESALAKAN', pos: [23.5, 0.6, 0] },
+            { text: 'TEGALAN - JELAWE - KRANDON', pos: [-18.2, 0.6, 17.5] },
+            { text: 'JL. LEBAK', pos: [-9.5, 0.6, 29.8] },
+            { text: 'KRANDON (BAKSO MANG SLAMET)', pos: [1.5, 0.6, 35.4] },
+            { text: 'MEGULU - RESKOB', pos: [15.4, 0.6, 8.5] },
+            { text: 'DUKUMULYA', pos: [15.4, 0.6, -12.0] },
+            { text: 'PENGGUNG', pos: [13.5, 0.6, -29.8] },
+            { text: 'CAPITURANG', pos: [-15.8, 0.6, -24.5] },
+            { text: 'JALAN DESA KERTASARI / KI GEDE WESAGUNA', pos: [-14.0, 0.6, -34.2] },
+            { text: 'JL. KLUWUT', pos: [-34.2, 0.6, -16.0] }
+        ];
+
+        /**
+         * GEOMETRI JALAN (SATU SUMBER KEBENARAN UNTUK VISUAL 3D DAN COLLISION KARAKTER)
+         * Setiap segmen berupa [x1, z1, x2, z2, halfWidth]
+         */
+        const ROAD_SEGMENTS = [
+            // Koridor Tajug Gede (utara-selatan) & Jalan Desa Karangsari (horizontal nyambung ke kanan / Pesalakan)
+            [-2.0, 19.5, -2.0, 0.0, 2.5],
+            [-32.2, 0.0, 28.5, 0.0, 2.5],
+
+            // Tegalan - Jelawe - Krandon (turun ke selatan lalu ke timur)
+            [-16.5, 0.0, -16.5, 33.2, 2.3],
+            [-16.5, 33.2, 7.5, 33.2, 1.95],
+
+            // Cabang buntu JL. Lebak (diperjauh dari Tajug Gede)
+            [-16.5, 28.2, -5.5, 28.2, 1.45],
+
+            // Tikungan serong menuju JL. Lebak (MI Miftahul Ulum) & naik ke Megulu - Reskob - Dukumulya
+            [7.5, 33.2, 13.5, 25.0, 1.95],
+            [13.5, 25.0, 13.5, -32.2, 2.3],
+
+            // Sisi utara: Jalan Desa Kertasari / Ki Gede Wesaguna + Capiturang
+            [-32.2, -32.2, 13.5, -32.2, 2.4],
+            [-15.8, -32.2, -15.8, -17.5, 1.65],
+
+            // Sisi barat: JL. Kluwut
+            [-32.2, -32.2, -32.2, 0.0, 2.35]
+        ];
+
+        // State Aplikasi Global
+        let scene, camera, renderer;
+        let isPlayingParade = true;
+        let cameraMode = 'tajug'; // 'tajug' | 'poster' | 'follow'
+        let paradeProgress = 0.04;
+        let paradeUnits = [];
+        let paradeCurve;
+        let pinElements = [];
+        let streetTagElements = [];
+        let lastLabelUpdateTime = 0;
+
+        // Sistem Kamera Orbit / Pan / Pinch-to-Zoom Halus (Inersia & Damping)
+        const mapCamTarget = new THREE.Vector3(-2.0, 2.4, 19.5);
+        const mapCamDesiredTarget = new THREE.Vector3(-2.0, 2.4, 19.5);
+        let mapCamYaw = Math.PI;
+        let mapCamDesiredYaw = Math.PI;
+        let mapCamPitch = 0.48;
+        let mapCamDesiredPitch = 0.48;
+        let mapCamDist = 23.8;
+        let mapCamDesiredDist = 23.8;
+        let isRouteListVisible = window.innerWidth >= 640;
+
+        // State Mode Game / Jelajah Maps
+        let isGameMode = false;
+        let selectedCharacterId = localStorage.getItem('tg2027_selected_char') || 'bagas';
+        let characterHistory = JSON.parse(localStorage.getItem('tg2027_char_history') || '[]');
+        let playerMesh = null;
+        let playerLeftLeg = null;
+        let playerRightLeg = null;
+        let playerLeftArm = null;
+        let playerRightArm = null;
+        let playerPos = new THREE.Vector3(-2.0, 0, 13.8);
+        let playerYaw = Math.PI;
+        let playerVelX = 0;
+        let playerVelZ = 0;
+        let playerVelY = 0;
+        let isGrounded = true;
+        let walkCycle = 0;
+        let stepSoundAccum = 0;
+        let gameCamMode = 'follow'; // 'follow' | 'free'
+        let freeCamYaw = Math.PI;
+        let freeCamDesiredYaw = Math.PI;
+        let freeCamPitch = 0.45;
+        let freeCamDesiredPitch = 0.45;
+        let freeCamDist = 9.5;
+        let freeCamDesiredDist = 9.5;
+        const activePointers = new Map();
+        let lastPinchDist = null;
+        let isPointerDragging = false;
+        let lastPointerX = 0;
+        let lastPointerY = 0;
+        let activeJoyPointerId = null;
+
+        // Input Joystick & Keyboard
+        let joyX = 0;
+        let joyY = 0;
+        let isJoyActive = false;
+        const keysPressed = {};
+
+        // Audio WebAudio untuk efek suara langkah & loncat + Audio elemen 4 musik game
+        let audioCtx = null;
+        const gameAudioEl = new Audio();
+        gameAudioEl.loop = true;
+        gameAudioEl.volume = 0.7;
+        let currentGameTrackIndex = 0;
+        let isGameMusicPlaying = false;
+
+        function ensureAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+        }
+
+        function playFootstepSound() {
+            try {
+                ensureAudioContext();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(115 + Math.random() * 25, now);
+                osc.frequency.exponentialRampToValueAtTime(45, now + 0.07);
+
+                gain.gain.setValueAtTime(0.08, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.08);
+            } catch (e) {}
+        }
+
+        function playJumpSound() {
+            try {
+                ensureAudioContext();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(190, now);
+                osc.frequency.exponentialRampToValueAtTime(420, now + 0.16);
+
+                gain.gain.setValueAtTime(0.11, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.18);
+            } catch (e) {}
+        }
+
+        function isPointOnRoad(x, z) {
+            for (let i = 0; i < ROAD_SEGMENTS.length; i++) {
+                const [x1, z1, x2, z2, hw] = ROAD_SEGMENTS[i];
+                const dx = x2 - x1;
+                const dz = z2 - z1;
+                const lenSq = dx * dx + dz * dz;
+                let t = 0;
+                if (lenSq > 0.0001) {
+                    t = Math.max(0, Math.min(1, ((x - x1) * dx + (z - z1) * dz) / lenSq));
+                }
+                const projX = x1 + t * dx;
+                const projZ = z1 + t * dz;
+                const dist = Math.hypot(x - projX, z - projZ);
+                if (dist <= hw) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function initThree() {
+            const container = document.getElementById('canvas-container');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0c1e24);
+            scene.fog = new THREE.FogExp2(0x0c1e24, 0.0085);
+
+            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 350);
+            setCameraPreset('tajug', true);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            // Pencahayaan
+            const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.95);
+            scene.add(hemiLight);
+
+            const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
+            dirLight.position.set(22, 42, 26);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 1024;
+            dirLight.shadow.mapSize.height = 1024;
+            dirLight.shadow.camera.near = 5;
+            dirLight.shadow.camera.far = 140;
+            const d = 48;
+            dirLight.shadow.camera.left = -d;
+            dirLight.shadow.camera.right = d;
+            dirLight.shadow.camera.top = d;
+            dirLight.shadow.camera.bottom = -d;
+            scene.add(dirLight);
+
+            buildTerrainAndRoads();
+            buildWatermarks3D();
+            buildLandmarks();
+            buildParadeProcession();
+            createOverlayLabels();
+            buildChecklistUI();
+            bindEvents();
+            bindPointerCameraControls();
+        }
+
+        function buildTerrainAndRoads() {
+            // Lahan dasar hijau lembut
+            const ground = new THREE.Mesh(
+                new THREE.PlaneGeometry(180, 180),
+                new THREE.MeshStandardMaterial({ color: 0x1f3b2c, roughness: 0.92 })
+            );
+            ground.rotation.x = -Math.PI / 2;
+            ground.position.y = -0.05;
+            ground.receiveShadow = true;
+            scene.add(ground);
+
+            // Blok lahan denah Karangsari - Kertasari
+            const blockMat = new THREE.MeshStandardMaterial({ color: 0x264635, roughness: 0.88 });
+            const blocks = [
+                [-19.5, -16.0, 21.0, 27.0],
+                [0.0, -16.0, 23.0, 27.0],
+                [-9.2, 14.0, 11.5, 22.0],
+                [5.5, 13.0, 13.5, 22.0],
+                [-24.2, 16.5, 12.0, 29.0]
+            ];
+            blocks.forEach(([bx, bz, bw, bd]) => {
+                const blk = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.08, bd), blockMat);
+                blk.position.set(bx, -0.01, bz);
+                blk.receiveShadow = true;
+                scene.add(blk);
+            });
+
+            // Render ruas jalan sesuai ROAD_SEGMENTS
+            const roadMat = new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.65 });
+            const curbMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.7 });
+
+            ROAD_SEGMENTS.forEach(([x1, z1, x2, z2, hw]) => {
+                const dx = x2 - x1;
+                const dz = z2 - z1;
+                const len = Math.hypot(dx, dz);
+                if (len < 0.05) return;
+
+                const angle = Math.atan2(dx, dz);
+                const cx = (x1 + x2) / 2;
+                const cz = (z1 + z2) / 2;
+
+                const curb = new THREE.Mesh(new THREE.BoxGeometry(hw * 2 + 0.35, 0.06, len + 0.35), curbMat);
+                curb.position.set(cx, 0.01, cz);
+                curb.rotation.y = angle;
+                curb.receiveShadow = true;
+                scene.add(curb);
+
+                const road = new THREE.Mesh(new THREE.BoxGeometry(hw * 2, 0.09, len), roadMat);
+                road.position.set(cx, 0.02, cz);
+                road.rotation.y = angle;
+                road.receiveShadow = true;
+                scene.add(road);
+            });
+
+            // Jalur rute utama bernuansa emas-teal di atas jalan
+            const routePathPoints = [
+                new THREE.Vector3(-2.0, 0.09, 14.5),
+                new THREE.Vector3(-2.0, 0.09, 0.0),
+                new THREE.Vector3(-16.5, 0.09, 0.0),
+                new THREE.Vector3(-16.5, 0.09, 33.2),
+                new THREE.Vector3(7.5, 0.09, 33.2),
+                new THREE.Vector3(13.5, 0.09, 25.0),
+                new THREE.Vector3(13.5, 0.09, 0.0),
+                new THREE.Vector3(13.5, 0.09, -32.2),
+                new THREE.Vector3(-32.2, 0.09, -32.2),
+                new THREE.Vector3(-32.2, 0.09, 0.0),
+                new THREE.Vector3(-2.0, 0.09, 0.0),
+                new THREE.Vector3(-2.0, 0.09, 11.2)
+            ];
+            paradeCurve = new THREE.CatmullRomCurve3(routePathPoints, false, 'catmullrom', 0.08);
+            const tubeGeo = new THREE.TubeGeometry(paradeCurve, 180, 0.24, 8, false);
+            const tubeMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+            const routeLine = new THREE.Mesh(tubeGeo, tubeMat);
+            scene.add(routeLine);
+        }
+
+        function createTextPlate(text, bgColor, textColor, width, height) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+            ctx.lineWidth = 8;
+            ctx.strokeRect(4, 4, canvas.width - 8, canvas.height - 8);
+
+            ctx.fillStyle = textColor;
+            ctx.font = '900 38px Inter, Arial, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(text, canvas.width / 2, canvas.height / 2 + 2);
+
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.anisotropy = 4;
+            const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true });
+            const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, height), mat);
+            return mesh;
+        }
+
+        function buildWatermarks3D() {
+            // Watermark 3D timbul & papan nama @karangsari culture di lahan tengah
+            const wmGroup = new THREE.Group();
+            wmGroup.position.set(-7.5, 0.12, -13.5);
+
+            const basePlate = new THREE.Mesh(
+                new THREE.BoxGeometry(13.5, 0.22, 2.8),
+                new THREE.MeshStandardMaterial({ color: 0x0f292e, roughness: 0.5, metalness: 0.2 })
+            );
+            basePlate.position.y = 0.11;
+            basePlate.receiveShadow = true;
+            wmGroup.add(basePlate);
+
+            const topLabel = createTextPlate('@karangsari culture', '#0f292e', '#fde047', 12.8, 2.3);
+            topLabel.rotation.x = -Math.PI / 2;
+            topLabel.position.y = 0.24;
+            wmGroup.add(topLabel);
+
+            scene.add(wmGroup);
+        }
+
+        function buildLandmarks() {
+            // 1. TAJUG GEDE KARANGSARI (Tampak depan menghadap ke arah Barat / koridor jalan di depan)
+            const tajugGroup = new THREE.Group();
+            tajugGroup.position.set(-2.0, 0, 21.8);
+
+            const basePlatform = new THREE.Mesh(
+                new THREE.BoxGeometry(9.6, 0.45, 6.2),
+                new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.7 })
+            );
+            basePlatform.position.y = 0.225;
+            basePlatform.castShadow = true;
+            basePlatform.receiveShadow = true;
+            tajugGroup.add(basePlatform);
+
+            const mainHall = new THREE.Mesh(
+                new THREE.BoxGeometry(7.6, 3.2, 4.4),
+                new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 })
+            );
+            mainHall.position.set(0, 2.05, 0.3);
+            mainHall.castShadow = true;
+            tajugGroup.add(mainHall);
+
+            // Serambi depan + pilar-pilar khas Tajug Gede (menghadap ke -Z / arah jalan utama)
+            const porchRoof = new THREE.Mesh(
+                new THREE.BoxGeometry(8.2, 0.35, 2.2),
+                new THREE.MeshStandardMaterial({ color: 0x881337, roughness: 0.55 })
+            );
+            porchRoof.position.set(0, 3.55, -2.1);
+            porchRoof.castShadow = true;
+            tajugGroup.add(porchRoof);
+
+            [-3.2, -1.1, 1.1, 3.2].forEach(px => {
+                const pillar = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.18, 0.2, 3.1, 12),
+                    new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.5 })
+                );
+                pillar.position.set(px, 1.95, -2.25);
+                pillar.castShadow = true;
+                tajugGroup.add(pillar);
+            });
+
+            // Atap bertingkat & kubah/mustaka emas
+            const lowerRoof = new THREE.Mesh(
+                new THREE.ConeGeometry(6.2, 2.1, 4),
+                new THREE.MeshStandardMaterial({ color: 0x9f1239, roughness: 0.5 })
+            );
+            lowerRoof.rotation.y = Math.PI / 4;
+            lowerRoof.position.set(0, 4.7, 0.2);
+            lowerRoof.castShadow = true;
+            tajugGroup.add(lowerRoof);
+
+            const upperRoof = new THREE.Mesh(
+                new THREE.ConeGeometry(3.8, 1.6, 4),
+                new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.5 })
+            );
+            upperRoof.rotation.y = Math.PI / 4;
+            upperRoof.position.set(0, 6.0, 0.2);
+            upperRoof.castShadow = true;
+            tajugGroup.add(upperRoof);
+
+            const mustaka = new THREE.Mesh(
+                new THREE.SphereGeometry(0.45, 14, 14),
+                new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.6, roughness: 0.25 })
+            );
+            mustaka.position.set(0, 7.05, 0.2);
+            tajugGroup.add(mustaka);
+
+            const tajugSign = createTextPlate('TAJUG GEDE KARANGSARI', '#881337', '#fde047', 6.8, 1.15);
+            tajugSign.position.set(0, 3.95, -3.25);
+            tajugSign.rotation.y = Math.PI;
+            tajugGroup.add(tajugSign);
+
+            scene.add(tajugGroup);
+
+            // 2. PUSKESMAS KARANGSARI (Di bahu jalan, tidak memakan badan jalan Kluwut / Karangsari)
+            const puskGroup = new THREE.Group();
+            puskGroup.position.set(-36.2, 0, -3.8);
+
+            const puskBody = new THREE.Mesh(
+                new THREE.BoxGeometry(4.6, 2.5, 4.2),
+                new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.65 })
+            );
+            puskBody.position.y = 1.25;
+            puskBody.castShadow = true;
+            puskGroup.add(puskBody);
+
+            const puskCanopy = new THREE.Mesh(
+                new THREE.BoxGeometry(5.0, 0.35, 4.6),
+                new THREE.MeshStandardMaterial({ color: 0x0d9488, roughness: 0.5 })
+            );
+            puskCanopy.position.y = 2.65;
+            puskCanopy.castShadow = true;
+            puskGroup.add(puskCanopy);
+
+            const crossV = new THREE.Mesh(
+                new THREE.BoxGeometry(0.24, 0.85, 0.12),
+                new THREE.MeshBasicMaterial({ color: 0xe11d48 })
+            );
+            crossV.position.set(0, 1.95, 2.13);
+            puskGroup.add(crossV);
+
+            const crossH = new THREE.Mesh(
+                new THREE.BoxGeometry(0.85, 0.24, 0.12),
+                new THREE.MeshBasicMaterial({ color: 0xe11d48 })
+            );
+            crossH.position.set(0, 1.95, 2.13);
+            puskGroup.add(crossH);
+
+            const puskSign = createTextPlate('PUSKESMAS KARANGSARI', '#0f766e', '#ffffff', 4.4, 0.85);
+            puskSign.position.set(0, 3.25, 2.2);
+            puskGroup.add(puskSign);
+
+            scene.add(puskGroup);
+
+            // 3. BALAI DESA KERTASARI (Setelah pertigaan Capiturang, agak ke kiri)
+            const balaiGroup = new THREE.Group();
+            balaiGroup.position.set(-23.5, 0, -36.5);
+
+            const balaiHall = new THREE.Mesh(
+                new THREE.BoxGeometry(6.8, 2.4, 4.2),
+                new THREE.MeshStandardMaterial({ color: 0xfefce8, roughness: 0.65 })
+            );
+            balaiHall.position.y = 1.2;
+            balaiHall.castShadow = true;
+            balaiGroup.add(balaiHall);
+
+            const balaiRoof = new THREE.Mesh(
+                new THREE.ConeGeometry(5.2, 1.6, 4),
+                new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.6 })
+            );
+            balaiRoof.rotation.y = Math.PI / 4;
+            balaiRoof.position.y = 3.2;
+            balaiRoof.castShadow = true;
+            balaiGroup.add(balaiRoof);
+
+            const balaiSign = createTextPlate('BALAI DESA KERTASARI', '#7c2d12', '#fef08a', 5.6, 0.95);
+            balaiSign.position.set(0, 2.75, 2.15);
+            balaiGroup.add(balaiSign);
+
+            scene.add(balaiGroup);
+
+            // 4. BAKSO MANG SLAMET (Di seberang utara jalan Krandon)
+            const baksoGroup = new THREE.Group();
+            baksoGroup.position.set(1.5, 0, 29.8);
+
+            const baksoBooth = new THREE.Mesh(
+                new THREE.BoxGeometry(4.2, 2.1, 2.8),
+                new THREE.MeshStandardMaterial({ color: 0xfffbeb, roughness: 0.65 })
+            );
+            baksoBooth.position.y = 1.05;
+            baksoBooth.castShadow = true;
+            baksoGroup.add(baksoBooth);
+
+            const baksoAwning = new THREE.Mesh(
+                new THREE.BoxGeometry(4.5, 0.3, 3.1),
+                new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.5 })
+            );
+            baksoAwning.position.y = 2.25;
+            baksoGroup.add(baksoAwning);
+
+            const baksoSign = createTextPlate('BAKSO MANG SLAMET', '#b45309', '#ffffff', 4.3, 0.85);
+            baksoSign.position.set(0, 2.8, 1.5);
+            baksoGroup.add(baksoSign);
+
+            scene.add(baksoGroup);
+
+            // 5. MI MIFTAHUL ULUM (Di sebelah kiri jalur serong/timur JL. Lebak)
+            const miGroup = new THREE.Group();
+            miGroup.position.set(9.2, 0, 23.5);
+
+            const miSchool = new THREE.Mesh(
+                new THREE.BoxGeometry(5.2, 2.3, 3.6),
+                new THREE.MeshStandardMaterial({ color: 0xf0fdf4, roughness: 0.65 })
+            );
+            miSchool.position.y = 1.15;
+            miSchool.castShadow = true;
+            miGroup.add(miSchool);
+
+            const miRoof = new THREE.Mesh(
+                new THREE.BoxGeometry(5.5, 0.35, 3.9),
+                new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.55 })
+            );
+            miRoof.position.y = 2.45;
+            miGroup.add(miRoof);
+
+            const miSign = createTextPlate('MI MIFTAHUL ULUM', '#166534', '#fef08a', 4.6, 0.85);
+            miSign.position.set(0, 3.0, 1.85);
+            miGroup.add(miSign);
+
+            scene.add(miGroup);
+        }
+
+        function buildParadeProcession() {
+            paradeUnits = [];
+            const offsets = [0, -0.032, -0.064, -0.096];
+            const colors = [0xef4444, 0xf59e0b, 0x0ea5e9, 0xa855f7];
+
+            offsets.forEach((off, i) => {
+                const unitGroup = new THREE.Group();
+
+                const floatBase = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.5, 0.45, 2.1),
+                    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 })
+                );
+                floatBase.position.y = 0.25;
+                floatBase.castShadow = true;
+                unitGroup.add(floatBase);
+
+                const ornament = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.2, 1.1, 1.4),
+                    new THREE.MeshStandardMaterial({ color: colors[i], roughness: 0.4 })
+                );
+                ornament.position.y = 1.0;
+                ornament.castShadow = true;
+                unitGroup.add(ornament);
+
+                const crown = new THREE.Mesh(
+                    new THREE.ConeGeometry(0.55, 0.75, 6),
+                    new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.5, roughness: 0.3 })
+                );
+                crown.position.y = 1.9;
+                unitGroup.add(crown);
+
+                scene.add(unitGroup);
+                paradeUnits.push({ mesh: unitGroup, offset: off });
+            });
+        }
+
+        function createOverlayLabels() {
+            const overlay = document.getElementById('labels-overlay');
+            overlay.innerHTML = '';
+            pinElements = [];
+            streetTagElements = [];
+
+            ROUTE_CHECKPOINTS.forEach((cp, idx) => {
+                const el = document.createElement('div');
+                el.className = 'map-pin';
+                el.innerHTML = `
+                    <div class="map-pin-badge" style="background:${cp.badgeColor};color:#ffffff;">
+                        <span>${cp.shortLabel}</span>
+                    </div>
+                    <div class="map-pin-stem"></div>
+                    <div class="map-pin-dot" style="background:${cp.badgeColor};"></div>
+                `;
+                el.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    selectCheckpoint(idx);
+                });
+                overlay.appendChild(el);
+                pinElements.push({
+                    el,
+                    worldPos: new THREE.Vector3(cp.pos[0], cp.pos[1] + 1.4, cp.pos[2])
+                });
+            });
+
+            STREET_LABELS_3D.forEach((st) => {
+                const el = document.createElement('div');
+                el.className = 'street-tag-3d';
+                el.textContent = st.text;
+                overlay.appendChild(el);
+                streetTagElements.push({
+                    el,
+                    worldPos: new THREE.Vector3(st.pos[0], st.pos[1], st.pos[2])
+                });
+            });
+        }
+
+        function buildChecklistUI() {
+            const container = document.getElementById('checklist-items');
+            if (!container) return;
+            container.innerHTML = '';
+
+            ROUTE_CHECKPOINTS.forEach((cp, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full text-left px-2.5 py-2 rounded-xl bg-white/5 hover:bg-teal-500/20 border border-white/10 hover:border-teal-400/40 transition flex items-start gap-2';
+                btn.innerHTML = `
+                    <span class="w-5 h-5 rounded-full text-[10px] font-black flex items-center justify-center shrink-0 mt-0.5" style="background:${cp.badgeColor};color:#fff;">
+                        ${cp.step}
+                    </span>
+                    <span class="text-[11px] font-bold text-slate-100 leading-snug">${cp.title}</span>
+                `;
+                btn.addEventListener('click', () => selectCheckpoint(idx));
+                container.appendChild(btn);
+            });
+        }
+
+        function selectCheckpoint(index) {
+            const cp = ROUTE_CHECKPOINTS[index];
+            if (!cp) return;
+            document.getElementById('checkpoint-card').classList.remove('hidden');
+            document.getElementById('card-step-badge').textContent = `TITIK ${String(cp.step).padStart(2, '0')} DARI 11`;
+            document.getElementById('card-title').textContent = cp.title;
+            document.getElementById('card-desc').textContent = cp.desc;
+            document.querySelector('#card-landmark span').textContent = cp.landmark;
+
+            if (!isGameMode) {
+                cameraMode = 'custom';
+                updateCameraButtons();
+                mapCamDesiredTarget.set(cp.pos[0], 0.8, cp.pos[2]);
+                mapCamDesiredYaw = Math.PI;
+                mapCamDesiredPitch = 0.72;
+                mapCamDesiredDist = 15.5;
+            }
+        }
+
+        function setRouteListVisibility(visible) {
+            isRouteListVisible = visible;
+            const listPanel = document.getElementById('route-list-panel');
+            const icon = document.getElementById('toggle-list-icon');
+            const text = document.getElementById('toggle-list-text');
+            if (!listPanel) return;
+
+            if (visible) {
+                listPanel.classList.remove('hidden', 'sm:hidden');
+                listPanel.classList.add('flex', 'sm:flex');
+                if (icon) icon.className = 'fa-solid fa-eye-slash text-amber-300';
+                if (text) text.textContent = 'Sembunyikan Rute';
+            } else {
+                listPanel.classList.add('hidden', 'sm:hidden');
+                listPanel.classList.remove('flex', 'sm:flex');
+                if (icon) icon.className = 'fa-solid fa-list-ol text-amber-300';
+                if (text) text.textContent = 'Urutan Rute';
+            }
+        }
+
+        function closeDetailCard() {
+            document.getElementById('checkpoint-card').classList.add('hidden');
+        }
+
+        function updateCameraButtons() {
+            const tajugBtn = document.getElementById('btn-cam-tajug');
+            const posterBtn = document.getElementById('btn-cam-poster');
+            const followBtn = document.getElementById('btn-cam-follow');
+
+            [tajugBtn, posterBtn, followBtn].forEach(b => {
+                b.classList.remove('ring-2', 'ring-amber-300', 'bg-teal-500/30');
+            });
+
+            if (cameraMode === 'tajug') tajugBtn.classList.add('ring-2', 'ring-amber-300', 'bg-teal-500/30');
+            if (cameraMode === 'poster') posterBtn.classList.add('ring-2', 'ring-amber-300', 'bg-teal-500/30');
+            if (cameraMode === 'follow') followBtn.classList.add('ring-2', 'ring-amber-300', 'bg-teal-500/30');
+        }
+
+        function setCameraPreset(preset, instant = false) {
+            cameraMode = preset;
+            updateCameraButtons();
+
+            if (preset === 'tajug') {
+                // Tampak depan Tajug Gede dengan jarak medium/wide menghadap ke arah Barat
+                mapCamDesiredTarget.set(-2.0, 2.4, 19.5);
+                mapCamDesiredYaw = Math.PI;
+                mapCamDesiredPitch = 0.48;
+                mapCamDesiredDist = 23.8;
+            } else if (preset === 'poster') {
+                mapCamDesiredTarget.set(-8.5, 0, -2.0);
+                mapCamDesiredYaw = Math.PI;
+                mapCamDesiredPitch = 1.48;
+                mapCamDesiredDist = 58.0;
+            }
+
+            if (instant) {
+                mapCamTarget.copy(mapCamDesiredTarget);
+                mapCamYaw = mapCamDesiredYaw;
+                mapCamPitch = mapCamDesiredPitch;
+                mapCamDist = mapCamDesiredDist;
+                applyMapCameraTransform(1);
+            }
+        }
+
+        function applyMapCameraTransform(alpha) {
+            mapCamTarget.lerp(mapCamDesiredTarget, alpha);
+            mapCamYaw += (mapCamDesiredYaw - mapCamYaw) * alpha;
+            mapCamPitch += (mapCamDesiredPitch - mapCamPitch) * alpha;
+            mapCamDist += (mapCamDesiredDist - mapCamDist) * alpha;
+
+            const horizontalDist = Math.cos(mapCamPitch) * mapCamDist;
+            const verticalDist = Math.sin(mapCamPitch) * mapCamDist;
+
+            camera.position.set(
+                mapCamTarget.x + Math.sin(mapCamYaw) * horizontalDist,
+                Math.max(2.2, mapCamTarget.y + verticalDist),
+                mapCamTarget.z + Math.cos(mapCamYaw) * horizontalDist
+            );
+            camera.lookAt(mapCamTarget);
+        }
+
+        function togglePlay() {
+            isPlayingParade = !isPlayingParade;
+            const icon = document.getElementById('play-icon');
+            const text = document.getElementById('play-text');
+            if (isPlayingParade) {
+                icon.className = 'fa-solid fa-pause';
+                text.textContent = 'Jeda Pawai';
+            } else {
+                icon.className = 'fa-solid fa-play';
+                text.textContent = 'Lanjut Pawai';
+            }
+        }
+
+        function updateCompass() {
+            const rose = document.getElementById('compass-rose');
+            const label = document.getElementById('compass-facing-label');
+            if (!rose || !label) return;
+
+            const dir = new THREE.Vector3();
+            camera.getWorldDirection(dir);
+            // Sudut arah pandang kamera pada bidang XZ (dikalibrasi agar menghadap depan Tajug = Barat)
+            const yaw = Math.atan2(dir.x, dir.z);
+            const deg = (yaw * 180) / Math.PI;
+            rose.style.transform = `rotate(${-deg + 90}deg)`;
+
+            // Normalisasi sudut relatif terhadap arah Barat (+Z => yaw = 0)
+            let norm = ((deg % 360) + 360) % 360;
+            let arah = 'Barat';
+            if (norm >= 45 && norm < 135) arah = 'Selatan';
+            else if (norm >= 135 && norm < 225) arah = 'Timur';
+            else if (norm >= 225 && norm < 315) arah = 'Utara';
+            label.textContent = `Hadap: ${arah}`;
+        }
+
+        // ============================================================================
+        // PEMILIHAN KARAKTER & MODE JELAJAH MAPS (ALA ROBLOX)
+        // ============================================================================
+        function openCharacterSelector() {
+            const modal = document.getElementById('character-select-modal');
+            modal.classList.remove('hidden');
+            renderCharacterCards();
+            updateCharacterHistoryBanner();
+        }
+
+        function updateCharacterHistoryBanner() {
+            const banner = document.getElementById('char-history-banner');
+            const nameEl = document.getElementById('char-history-name');
+            if (!banner || !nameEl) return;
+
+            if (characterHistory.length > 0) {
+                banner.classList.remove('hidden');
+                nameEl.textContent = characterHistory.join(' → ');
+            } else {
+                banner.classList.add('hidden');
+            }
+        }
+
+        function renderCharacterCards() {
+            const grid = document.getElementById('character-cards-grid');
+            grid.innerHTML = '';
+
+            JAVANESE_CHARACTERS.forEach((ch) => {
+                const isSelected = ch.id === selectedCharacterId;
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = `text-left p-3.5 rounded-2xl border transition flex items-center gap-3 ${
+                    isSelected
+                        ? 'bg-teal-500/20 border-amber-300 ring-2 ring-amber-300/60'
+                        : 'bg-white/5 hover:bg-white/10 border-white/10'
+                }`;
+
+                const swatchHex = '#' + ch.shirtColor.toString(16).padStart(6, '0');
+                card.innerHTML = `
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-black text-base shrink-0 shadow-md border border-white/25" style="background:${swatchHex};">
+                        ${ch.name.charAt(0)}
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="font-extrabold text-sm text-white truncate">${ch.name}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/10 text-teal-200 font-bold">${ch.gender}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-300 mt-0.5 leading-snug">${ch.outfit}</p>
+                    </div>
+                `;
+
+                card.addEventListener('click', () => {
+                    selectedCharacterId = ch.id;
+                    localStorage.setItem('tg2027_selected_char', ch.id);
+                    if (!characterHistory.includes(ch.name)) {
+                        characterHistory.push(ch.name);
+                        localStorage.setItem('tg2027_char_history', JSON.stringify(characterHistory));
+                    }
+                    document.getElementById('selected-char-summary').textContent = ch.name;
+                    renderCharacterCards();
+                    updateCharacterHistoryBanner();
+                });
+
+                grid.appendChild(card);
+            });
+
+            const activeObj = JAVANESE_CHARACTERS.find(c => c.id === selectedCharacterId) || JAVANESE_CHARACTERS[0];
+            document.getElementById('selected-char-summary').textContent = activeObj.name;
+        }
+
+        function createPlayableCharacterMesh(charData) {
+            const group = new THREE.Group();
+            const skinMat = new THREE.MeshStandardMaterial({ color: charData.skinColor, roughness: 0.5 });
+            const hairMat = new THREE.MeshStandardMaterial({ color: charData.hairColor, roughness: 0.75 });
+            const shirtMat = new THREE.MeshStandardMaterial({ color: charData.shirtColor, roughness: 0.45 });
+            const accentMat = new THREE.MeshStandardMaterial({ color: charData.accentColor, roughness: 0.4 });
+            const legMat = new THREE.MeshStandardMaterial({ color: charData.bottomColor, roughness: 0.65 });
+
+            // Kaki Kiri & Kanan (pivot di pinggul)
+            const leftLeg = new THREE.Group();
+            leftLeg.position.set(-0.16, 0.78, 0);
+            const lLegMesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.78, 0.22), legMat);
+            lLegMesh.position.y = -0.39;
+            lLegMesh.castShadow = true;
+            leftLeg.add(lLegMesh);
+            group.add(leftLeg);
+
+            const rightLeg = new THREE.Group();
+            rightLeg.position.set(0.16, 0.78, 0);
+            const rLegMesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.78, 0.22), legMat);
+            rLegMesh.position.y = -0.39;
+            rLegMesh.castShadow = true;
+            rightLeg.add(rLegMesh);
+            group.add(rightLeg);
+
+            // Badan
+            const torso = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.78, 0.32), shirtMat);
+            torso.position.y = 1.17;
+            torso.castShadow = true;
+            group.add(torso);
+
+            const sash = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.14, 0.34), accentMat);
+            sash.position.y = 1.14;
+            group.add(sash);
+
+            // Kepala
+            const head = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.46), skinMat);
+            head.position.y = 1.8;
+            head.castShadow = true;
+            group.add(head);
+
+            if (charData.hasBlangkon) {
+                const blangkon = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.26, 0.28, 0.24, 14),
+                    new THREE.MeshStandardMaterial({ color: 0x78350f })
+                );
+                blangkon.position.y = 2.02;
+                group.add(blangkon);
+            } else {
+                const hair = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.16, 0.49), hairMat);
+                hair.position.y = 2.03;
+                group.add(hair);
+            }
+
+            // Lengan Kiri & Kanan
+            const leftArm = new THREE.Group();
+            leftArm.position.set(-0.38, 1.48, 0);
+            const lArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.64, 0.18), skinMat);
+            lArmMesh.position.y = -0.28;
+            lArmMesh.castShadow = true;
+            leftArm.add(lArmMesh);
+            group.add(leftArm);
+
+            const rightArm = new THREE.Group();
+            rightArm.position.set(0.38, 1.48, 0);
+            const rArmMesh = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.64, 0.18), skinMat);
+            rArmMesh.position.y = -0.28;
+            rArmMesh.castShadow = true;
+            rightArm.add(rArmMesh);
+            group.add(rightArm);
+
+            return { group, leftLeg, rightLeg, leftArm, rightArm };
+        }
+
+        function startGameExploration() {
+            const charData = JAVANESE_CHARACTERS.find(c => c.id === selectedCharacterId) || JAVANESE_CHARACTERS[0];
+
+            if (!characterHistory.includes(charData.name)) {
+                characterHistory.push(charData.name);
+                localStorage.setItem('tg2027_char_history', JSON.stringify(characterHistory));
+            }
+
+            document.getElementById('character-select-modal').classList.add('hidden');
+            document.getElementById('main-hud').classList.add('hidden');
+            document.getElementById('game-play-hud').classList.remove('hidden');
+            document.getElementById('hud-active-char-name').textContent = charData.name;
+
+            if (playerMesh) {
+                scene.remove(playerMesh);
+                playerMesh = null;
+            }
+
+            const built = createPlayableCharacterMesh(charData);
+            playerMesh = built.group;
+            playerLeftLeg = built.leftLeg;
+            playerRightLeg = built.rightLeg;
+            playerLeftArm = built.leftArm;
+            playerRightArm = built.rightArm;
+
+            playerPos.set(-2.0, 0.08, 13.8);
+            playerVelY = 0;
+            isGrounded = true;
+            playerYaw = Math.PI;
+            playerMesh.position.copy(playerPos);
+            playerMesh.rotation.y = playerYaw;
+            scene.add(playerMesh);
+
+            isGameMode = true;
+            gameCamMode = 'follow';
+            freeCamYaw = playerYaw;
+            freeCamDesiredYaw = playerYaw;
+            freeCamPitch = 0.45;
+            freeCamDesiredPitch = 0.45;
+            freeCamDist = 9.5;
+            freeCamDesiredDist = 9.5;
+            document.getElementById('game-cam-mode-label').textContent = 'Kamera: Belakang';
+            buildGameMusicUI();
+        }
+
+        function exitGameExploration() {
+            isGameMode = false;
+            if (playerMesh) {
+                scene.remove(playerMesh);
+                playerMesh = null;
+            }
+            gameAudioEl.pause();
+            isGameMusicPlaying = false;
+            updateGameMusicPlayButton();
+
+            document.getElementById('game-music-panel').classList.add('hidden');
+            document.getElementById('game-play-hud').classList.add('hidden');
+            document.getElementById('main-hud').classList.remove('hidden');
+            setCameraPreset('tajug', false);
+        }
+
+        function triggerPlayerJump() {
+            if (!isGameMode) return;
+            if (isGrounded) {
+                playerVelY = 6.8;
+                isGrounded = false;
+                playJumpSound();
+            }
+        }
+
+        // ============================================================================
+        // PEMUTAR 4 MUSIK KHUSUS MODE GAME
+        // ============================================================================
+        function buildGameMusicUI() {
+            const listEl = document.getElementById('gmusic-track-list');
+            if (!listEl) return;
+            listEl.innerHTML = '';
+
+            GAME_MUSIC_TRACKS.forEach((tr, idx) => {
+                const active = idx === currentGameTrackIndex;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `w-full text-left px-2.5 py-2 rounded-xl border transition ${
+                    active
+                        ? 'bg-emerald-500/20 border-emerald-400 text-white'
+                        : 'bg-white/5 hover:bg-white/10 border-white/10 text-slate-200'
+                }`;
+                btn.innerHTML = `
+                    <div class="text-xs font-extrabold truncate">${tr.title}</div>
+                    <div class="text-[10px] text-slate-300 truncate">${tr.subtitle}${tr.src ? '' : ' • Belum diisi URL'}</div>
+                `;
+                btn.addEventListener('click', () => {
+                    currentGameTrackIndex = idx;
+                    buildGameMusicUI();
+                    if (tr.src) {
+                        gameAudioEl.src = tr.src;
+                        gameAudioEl.play().then(() => {
+                            isGameMusicPlaying = true;
+                            updateGameMusicPlayButton();
+                        }).catch(() => {});
+                    }
+                });
+                listEl.appendChild(btn);
+            });
+        }
+
+        function updateGameMusicPlayButton() {
+            const icon = document.getElementById('gmusic-play-icon');
+            const label = document.getElementById('gmusic-play-label');
+            if (!icon || !label) return;
+            if (isGameMusicPlaying) {
+                icon.className = 'fa-solid fa-pause';
+                label.textContent = 'Jeda';
+            } else {
+                icon.className = 'fa-solid fa-play';
+                label.textContent = 'Putar';
+            }
+        }
+
+        function bindPointerCameraControls() {
+            const dom = renderer.domElement;
+
+            dom.addEventListener('pointerdown', (e) => {
+                if (activeJoyPointerId !== null && e.pointerId === activeJoyPointerId) return;
+                activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                isPointerDragging = true;
+                lastPointerX = e.clientX;
+                lastPointerY = e.clientY;
+                if (activePointers.size === 2) {
+                    const pts = Array.from(activePointers.values());
+                    lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+                }
+            });
+
+            window.addEventListener('pointermove', (e) => {
+                if (!activePointers.has(e.pointerId)) return;
+                const prev = activePointers.get(e.pointerId);
+                const dx = e.clientX - prev.x;
+                const dy = e.clientY - prev.y;
+                activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+                // Pinch-to-Zoom 2 Jari (Mobile/Tablet)
+                if (activePointers.size === 2) {
+                    const pts = Array.from(activePointers.values());
+                    const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+                    if (lastPinchDist !== null) {
+                        const pinchDelta = lastPinchDist - dist;
+                        if (isGameMode && gameCamMode === 'free') {
+                            freeCamDesiredDist = Math.max(4.5, Math.min(22, freeCamDesiredDist + pinchDelta * 0.04));
+                        } else if (!isGameMode) {
+                            cameraMode = 'custom';
+                            updateCameraButtons();
+                            mapCamDesiredDist = Math.max(7.5, Math.min(82, mapCamDesiredDist + pinchDelta * 0.09));
+                        }
+                    }
+                    lastPinchDist = dist;
+                    return;
+                }
+
+                if (!isPointerDragging) return;
+
+                if (isGameMode && gameCamMode === 'free') {
+                    freeCamDesiredYaw -= dx * 0.0065;
+                    freeCamDesiredPitch = Math.max(0.18, Math.min(1.25, freeCamDesiredPitch + dy * 0.0055));
+                } else if (!isGameMode) {
+                    cameraMode = 'custom';
+                    updateCameraButtons();
+                    // Orbit halus mengelilingi titik fokus peta (1 jari / drag mouse)
+                    mapCamDesiredYaw -= dx * 0.0055;
+                    mapCamDesiredPitch = Math.max(0.22, Math.min(1.48, mapCamDesiredPitch + dy * 0.0045));
+                }
+            });
+
+            function releasePointer(e) {
+                activePointers.delete(e.pointerId);
+                if (activePointers.size < 2) {
+                    lastPinchDist = null;
+                }
+                if (activePointers.size === 0) {
+                    isPointerDragging = false;
+                }
+            }
+
+            window.addEventListener('pointerup', releasePointer);
+            window.addEventListener('pointercancel', releasePointer);
+
+            dom.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                if (isGameMode && gameCamMode === 'free') {
+                    freeCamDesiredDist = Math.max(4.5, Math.min(22, freeCamDesiredDist + e.deltaY * 0.008));
+                } else if (!isGameMode) {
+                    cameraMode = 'custom';
+                    updateCameraButtons();
+                    mapCamDesiredDist = Math.max(7.5, Math.min(82, mapCamDesiredDist + e.deltaY * 0.02));
+                }
+            }, { passive: false });
+        }
+
+        function bindEvents() {
+            window.addEventListener('resize', () => {
+                if (camera && renderer) {
+                    camera.aspect = window.innerWidth / window.innerHeight;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(window.innerWidth, window.innerHeight);
+                    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                }
+            });
+
+            document.getElementById('btn-toggle-play').addEventListener('click', togglePlay);
+            document.getElementById('btn-cam-tajug').addEventListener('click', () => setCameraPreset('tajug', false));
+            document.getElementById('btn-cam-poster').addEventListener('click', () => setCameraPreset('poster', false));
+            document.getElementById('btn-cam-follow').addEventListener('click', () => {
+                cameraMode = 'follow';
+                updateCameraButtons();
+            });
+            document.getElementById('btn-close-card').addEventListener('click', closeDetailCard);
+
+            // Sinkronisasi awal & tombol Hide/Show Urutan Rute
+            setRouteListVisibility(isRouteListVisible);
+            document.getElementById('btn-toggle-list').addEventListener('click', () => {
+                setRouteListVisibility(!isRouteListVisible);
+            });
+            document.getElementById('btn-hide-list').addEventListener('click', () => {
+                setRouteListVisibility(false);
+            });
+
+            // Tombol Masuk ke Maps melewati Gerbang Admin (MAPS_ACCESS_OPEN)
+            document.getElementById('btn-enter-maps-flow').addEventListener('click', () => {
+                startGateExperience(openCharacterSelector);
+            });
+            document.getElementById('btn-close-char-modal').addEventListener('click', () => {
+                document.getElementById('character-select-modal').classList.add('hidden');
+            });
+            document.getElementById('btn-start-game-walk').addEventListener('click', startGameExploration);
+            document.getElementById('btn-exit-game-mode').addEventListener('click', exitGameExploration);
+            document.getElementById('btn-game-change-char').addEventListener('click', () => {
+                renderCharacterCards();
+                updateCharacterHistoryBanner();
+                document.getElementById('character-select-modal').classList.remove('hidden');
+            });
+
+            document.getElementById('btn-game-cam-mode').addEventListener('click', () => {
+                if (gameCamMode === 'follow') {
+                    gameCamMode = 'free';
+                    freeCamYaw = playerYaw;
+                    freeCamDesiredYaw = playerYaw;
+                    document.getElementById('game-cam-mode-label').textContent = 'Kamera: Bebas';
+                } else {
+                    gameCamMode = 'follow';
+                    document.getElementById('game-cam-mode-label').textContent = 'Kamera: Belakang';
+                }
+            });
+
+            // Panel Musik Game
+            const musicPanel = document.getElementById('game-music-panel');
+            document.getElementById('btn-game-music-toggle-panel').addEventListener('click', () => {
+                musicPanel.classList.toggle('hidden');
+            });
+            document.getElementById('btn-close-gmusic').addEventListener('click', () => {
+                musicPanel.classList.add('hidden');
+            });
+            document.getElementById('btn-gmusic-playpause').addEventListener('click', () => {
+                const tr = GAME_MUSIC_TRACKS[currentGameTrackIndex];
+                if (!tr || !tr.src) return;
+                if (isGameMusicPlaying) {
+                    gameAudioEl.pause();
+                    isGameMusicPlaying = false;
+                } else {
+                    if (!gameAudioEl.src || !gameAudioEl.src.endsWith(tr.src)) {
+                        gameAudioEl.src = tr.src;
+                    }
+                    gameAudioEl.play().then(() => {
+                        isGameMusicPlaying = true;
+                        updateGameMusicPlayButton();
+                    }).catch(() => {});
+                }
+                updateGameMusicPlayButton();
+            });
+            document.getElementById('gmusic-vol').addEventListener('input', (e) => {
+                const v = Number(e.target.value);
+                document.getElementById('gmusic-vol-label').textContent = `${v}%`;
+                gameAudioEl.volume = v / 100;
+            });
+
+            // Tombol Loncat
+            const jumpBtn = document.getElementById('btn-jump-action');
+            jumpBtn.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                triggerPlayerJump();
+            });
+
+            // Virtual Joystick
+            const joyBase = document.getElementById('joystick-base');
+            const joyKnob = document.getElementById('joystick-knob');
+            const maxRadius = 36;
+
+            function handleJoyMove(clientX, clientY) {
+                const rect = joyBase.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                let dx = clientX - cx;
+                let dy = clientY - cy;
+                const dist = Math.hypot(dx, dy);
+                if (dist > maxRadius) {
+                    dx = (dx / dist) * maxRadius;
+                    dy = (dy / dist) * maxRadius;
+                }
+                joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+                joyX = dx / maxRadius;
+                joyY = dy / maxRadius;
+            }
+
+            joyBase.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                activeJoyPointerId = e.pointerId;
+                isJoyActive = true;
+                handleJoyMove(e.clientX, e.clientY);
+            });
+
+            window.addEventListener('pointermove', (e) => {
+                if (!isJoyActive || e.pointerId !== activeJoyPointerId) return;
+                handleJoyMove(e.clientX, e.clientY);
+            });
+
+            function releaseJoystick(e) {
+                if (!isJoyActive || e.pointerId !== activeJoyPointerId) return;
+                activeJoyPointerId = null;
+                isJoyActive = false;
+                joyX = 0;
+                joyY = 0;
+                joyKnob.style.transition = 'transform 0.16s cubic-bezier(0.22, 1, 0.36, 1)';
+                joyKnob.style.transform = 'translate(0px, 0px)';
+                setTimeout(() => { joyKnob.style.transition = 'none'; }, 170);
+            }
+
+            window.addEventListener('pointerup', releaseJoystick);
+            window.addEventListener('pointercancel', releaseJoystick);
+
+            // Keyboard WASD / Panah / Spasi
+            window.addEventListener('keydown', (e) => {
+                keysPressed[e.code] = true;
+                if (e.code === 'Space' && isGameMode) {
+                    e.preventDefault();
+                    triggerPlayerJump();
+                }
+            });
+
+            window.addEventListener('keyup', (e) => {
+                keysPressed[e.code] = false;
+            });
+        }
+
+        // ============================================================================
+        // ADEGAN 3D GERBANG ADMIN (GESTUR MINTA MAAF & LOADING "YUK JADI TEAM PDD")
+        // ============================================================================
+        let gateAnimFrameId = null;
+        let gateRenderer = null;
+        let gateIntervalId = null;
+        let gateTimeoutIds = [];
+
+        function stopGateStage() {
+            if (gateAnimFrameId) {
+                cancelAnimationFrame(gateAnimFrameId);
+                gateAnimFrameId = null;
+            }
+            if (gateIntervalId) {
+                clearInterval(gateIntervalId);
+                gateIntervalId = null;
+            }
+            gateTimeoutIds.forEach(id => clearTimeout(id));
+            gateTimeoutIds = [];
+
+            const wrap = document.getElementById('gate-3d-canvas-wrap');
+            if (wrap) wrap.innerHTML = '';
+            if (gateRenderer) {
+                gateRenderer.dispose();
+                gateRenderer = null;
+            }
+        }
+
+        function buildGateActorMesh(charData, mode, index) {
+            const actor = new THREE.Group();
+            const skinMat = new THREE.MeshStandardMaterial({ color: charData.skinColor, roughness: 0.48 });
+            const hairMat = new THREE.MeshStandardMaterial({ color: charData.hairColor, roughness: 0.75 });
+            const shirtMat = new THREE.MeshStandardMaterial({ color: charData.shirtColor, roughness: 0.42 });
+            const accentMat = new THREE.MeshStandardMaterial({ color: charData.accentColor, roughness: 0.35 });
+            const bottomMat = new THREE.MeshStandardMaterial({ color: charData.bottomColor, roughness: 0.65 });
+
+            [-0.15, 0.15].forEach(lx => {
+                const leg = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.78, 0.22), bottomMat);
+                leg.position.set(lx, 0.39, 0);
+                leg.castShadow = true;
+                actor.add(leg);
+            });
+
+            const upperBody = new THREE.Group();
+            upperBody.position.set(0, 0.78, 0);
+            actor.add(upperBody);
+
+            const torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.76, 0.3), shirtMat);
+            torso.position.y = 0.38;
+            torso.castShadow = true;
+            upperBody.add(torso);
+
+            const motif = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.15, 0.32), accentMat);
+            motif.position.y = 0.36;
+            upperBody.add(motif);
+
+            const head = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.44, 0.44), skinMat);
+            head.position.y = 1.0;
+            head.castShadow = true;
+            upperBody.add(head);
+
+            const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+            [-0.1, 0.1].forEach(ex => {
+                const eye = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.04), eyeMat);
+                eye.position.set(ex, 1.03, 0.22);
+                upperBody.add(eye);
+            });
+
+            if (charData.hasBlangkon) {
+                const blangkon = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.25, 0.26, 0.23, 14),
+                    new THREE.MeshStandardMaterial({ color: 0x78350f })
+                );
+                blangkon.position.y = 1.2;
+                upperBody.add(blangkon);
+            } else {
+                const hair = new THREE.Mesh(new THREE.BoxGeometry(0.47, 0.15, 0.47), hairMat);
+                hair.position.y = 1.22;
+                upperBody.add(hair);
+                if (charData.isFemale) {
+                    const bun = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 12), hairMat);
+                    bun.position.set(0, 1.05, -0.27);
+                    upperBody.add(bun);
+                }
+            }
+
+            const leftArm = new THREE.Group();
+            leftArm.position.set(-0.37, 0.68, 0);
+            const lMesh = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.62, 0.16), skinMat);
+            lMesh.position.y = -0.26;
+            leftArm.add(lMesh);
+            upperBody.add(leftArm);
+
+            const rightArm = new THREE.Group();
+            rightArm.position.set(0.37, 0.68, 0);
+            const rMesh = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.62, 0.16), skinMat);
+            rMesh.position.y = -0.26;
+            rightArm.add(rMesh);
+            upperBody.add(rightArm);
+
+            let specialProp = null;
+
+            if (mode === 'apology') {
+                leftArm.rotation.set(-0.85, 0, -0.52);
+                rightArm.rotation.set(-0.85, 0, 0.52);
+            } else {
+                if (index === 0) {
+                    // Bagas: Remote + Drone Melayang di Atas
+                    leftArm.rotation.set(-0.85, 0, -0.25);
+                    rightArm.rotation.set(-0.85, 0, 0.25);
+                    const remote = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.34, 0.08, 0.22),
+                        new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.5 })
+                    );
+                    remote.position.set(0, 0.34, 0.44);
+                    upperBody.add(remote);
+
+                    const drone = new THREE.Group();
+                    drone.position.set(0, 2.35, 0.35);
+                    const droneBody = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.42, 0.12, 0.42),
+                        new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.4 })
+                    );
+                    drone.add(droneBody);
+                    const droneCam = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.08, 10, 10),
+                        new THREE.MeshStandardMaterial({ color: 0x0284c7, emissive: 0x0369a1 })
+                    );
+                    droneCam.position.set(0, -0.07, 0.16);
+                    drone.add(droneCam);
+
+                    const rotors = [];
+                    [[-0.32, 0.32], [0.32, 0.32], [-0.32, -0.32], [0.32, -0.32]].forEach(([rx, rz]) => {
+                        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.03, 0.04), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+                        arm.position.set(rx * 0.65, 0.02, rz * 0.65);
+                        arm.rotation.y = Math.atan2(rx, rz);
+                        drone.add(arm);
+
+                        const blade = new THREE.Mesh(
+                            new THREE.BoxGeometry(0.36, 0.015, 0.05),
+                            new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+                        );
+                        blade.position.set(rx, 0.08, rz);
+                        drone.add(blade);
+                        rotors.push(blade);
+                    });
+
+                    actor.add(drone);
+                    specialProp = { type: 'drone', mesh: drone, rotors };
+                } else if (index === 1) {
+                    // Raden Danang: Kamera DSLR / Mirrorless Pro
+                    leftArm.rotation.set(-1.05, 0, -0.3);
+                    rightArm.rotation.set(-1.05, 0, 0.3);
+
+                    const camGroup = new THREE.Group();
+                    camGroup.position.set(0, 0.56, 0.42);
+                    const camBody = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.42, 0.28, 0.22),
+                        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3, metalness: 0.5 })
+                    );
+                    camGroup.add(camBody);
+
+                    const lens = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.11, 0.12, 0.34, 16),
+                        new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.7, roughness: 0.2 })
+                    );
+                    lens.rotation.x = Math.PI / 2;
+                    lens.position.z = 0.24;
+                    camGroup.add(lens);
+
+                    const glass = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.085, 0.085, 0.02, 16),
+                        new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+                    );
+                    glass.rotation.x = Math.PI / 2;
+                    glass.position.z = 0.41;
+                    camGroup.add(glass);
+
+                    const flashLight = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.07, 8, 8),
+                        new THREE.MeshBasicMaterial({ color: 0xffffff })
+                    );
+                    flashLight.position.set(0.14, 0.16, 0.12);
+                    camGroup.add(flashLight);
+
+                    upperBody.add(camGroup);
+                    specialProp = { type: 'camera', flash: flashLight };
+                } else if (index === 2) {
+                    // Sekar: HP iPhone 17 Pro Max
+                    rightArm.rotation.set(-1.25, -0.15, 0.25);
+                    leftArm.rotation.set(-0.35, 0, -0.15);
+
+                    const phoneGroup = new THREE.Group();
+                    phoneGroup.position.set(0.28, 0.76, 0.46);
+                    phoneGroup.rotation.y = -0.15;
+
+                    const chassis = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.22, 0.42, 0.03),
+                        new THREE.MeshStandardMaterial({ color: 0xd6d3d1, metalness: 0.85, roughness: 0.2 })
+                    );
+                    phoneGroup.add(chassis);
+
+                    const screen = new THREE.Mesh(
+                        new THREE.PlaneGeometry(0.19, 0.39),
+                        new THREE.MeshBasicMaterial({ color: 0x0ea5e9 })
+                    );
+                    screen.position.z = -0.016;
+                    screen.rotation.y = Math.PI;
+                    phoneGroup.add(screen);
+
+                    const bump = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.09, 0.1, 0.015),
+                        new THREE.MeshStandardMaterial({ color: 0xa8a29e, metalness: 0.7 })
+                    );
+                    bump.position.set(-0.045, 0.13, 0.018);
+                    phoneGroup.add(bump);
+
+                    [[-0.06, 0.15], [-0.06, 0.11], [-0.025, 0.13]].forEach(([cx, cy]) => {
+                        const camDot = new THREE.Mesh(
+                            new THREE.CylinderGeometry(0.016, 0.016, 0.012, 10),
+                            new THREE.MeshBasicMaterial({ color: 0x090d16 })
+                        );
+                        camDot.rotation.x = Math.PI / 2;
+                        camDot.position.set(cx, cy, 0.026);
+                        phoneGroup.add(camDot);
+                    });
+
+                    upperBody.add(phoneGroup);
+                    specialProp = { type: 'iphone', mesh: phoneGroup };
+                } else {
+                    // Nawang: Mic Reportase / Podcast PDD
+                    rightArm.rotation.set(-1.05, 0, 0.22);
+                    leftArm.rotation.set(-0.3, 0, -0.18);
+
+                    const micGroup = new THREE.Group();
+                    micGroup.position.set(0.24, 0.66, 0.42);
+                    micGroup.rotation.x = 0.35;
+
+                    const handle = new THREE.Mesh(
+                        new THREE.CylinderGeometry(0.032, 0.026, 0.32, 12),
+                        new THREE.MeshStandardMaterial({ color: 0x18181b, metalness: 0.6 })
+                    );
+                    micGroup.add(handle);
+
+                    const micFlag = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.11, 0.09, 0.11),
+                        new THREE.MeshStandardMaterial({ color: 0x007975 })
+                    );
+                    micFlag.position.y = 0.08;
+                    micGroup.add(micFlag);
+
+                    const micHead = new THREE.Mesh(
+                        new THREE.SphereGeometry(0.068, 12, 12),
+                        new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.4, metalness: 0.4 })
+                    );
+                    micHead.position.y = 0.2;
+                    micGroup.add(micHead);
+
+                    upperBody.add(micGroup);
+                    specialProp = { type: 'mic', mesh: micGroup };
+                }
+            }
+
+            return { root: actor, upperBody, leftArm, rightArm, specialProp };
+        }
+
+        function startGateExperience(onReadyToEnter) {
+            stopGateStage();
+
+            const overlay = document.getElementById('gate-stage-overlay');
+            const badgeEl = document.getElementById('gate-badge-text');
+            const titleEl = document.getElementById('gate-main-title');
+            const subEl = document.getElementById('gate-sub-desc');
+            const gearTagsEl = document.getElementById('pdd-gear-tags');
+            const loadWrapEl = document.getElementById('gate-loading-bar-wrap');
+            const loadFillEl = document.getElementById('gate-loading-fill');
+            const loadPctEl = document.getElementById('gate-loading-pct');
+            const backBtnEl = document.getElementById('btn-gate-back');
+            const fadeScreenEl = document.getElementById('collab-fade-screen');
+            const canvasWrap = document.getElementById('gate-3d-canvas-wrap');
+
+            overlay.classList.remove('hidden', 'opacity-0');
+            fadeScreenEl.classList.add('hidden', 'opacity-0');
+
+            const mode = MAPS_ACCESS_OPEN ? 'pdd' : 'apology';
+
+            if (mode === 'apology') {
+                badgeEl.textContent = 'GERBANG AKSES TERBATAS';
+                badgeEl.className = 'inline-block px-3.5 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-rose-500/20 text-rose-300 border border-rose-400/40 mb-2';
+                titleEl.textContent = 'Akses Segera Dibuka';
+                subEl.textContent = 'Maaf ya, 4 sahabat Karangsari lagi nyiapin jalurnya dulu. Tunggu kabar resminya!';
+                gearTagsEl.classList.add('hidden');
+                gearTagsEl.classList.remove('flex');
+                loadWrapEl.classList.add('hidden');
+                backBtnEl.classList.remove('hidden');
+                backBtnEl.classList.add('flex');
+            } else {
+                badgeEl.textContent = 'OPENING LOADING • TAJUG GEDE 2027';
+                badgeEl.className = 'inline-block px-3.5 py-1 rounded-full text-[11px] font-black uppercase tracking-widest bg-amber-400/20 text-amber-300 border border-amber-400/40 mb-2';
+                titleEl.textContent = 'Yuk Jadi Team PDD';
+                subEl.textContent = 'Siapkan Drone, Kamera, iPhone 17 Pro Max & Mic untuk liputan Arak-Arakan!';
+                gearTagsEl.classList.remove('hidden');
+                gearTagsEl.classList.add('flex');
+                loadWrapEl.classList.remove('hidden');
+                loadFillEl.style.width = '0%';
+                loadPctEl.textContent = '0%';
+                backBtnEl.classList.add('hidden');
+                backBtnEl.classList.remove('flex');
+            }
+
+            const gateScene = new THREE.Scene();
+            gateScene.background = new THREE.Color(0x071316);
+            gateScene.fog = new THREE.FogExp2(0x071316, 0.045);
+
+            const gateCamera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+            gateCamera.position.set(0, 2.15, 6.4);
+            gateCamera.lookAt(0, 1.35, 0);
+
+            gateRenderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            gateRenderer.setSize(window.innerWidth, window.innerHeight);
+            gateRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            gateRenderer.shadowMap.enabled = true;
+            canvasWrap.appendChild(gateRenderer.domElement);
+
+            const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x0f292e, 1.0);
+            gateScene.add(hemi);
+
+            const spot = new THREE.DirectionalLight(0xfffbeb, 1.35);
+            spot.position.set(3, 7, 5);
+            spot.castShadow = true;
+            gateScene.add(spot);
+
+            const rimLight = new THREE.PointLight(0x14b8a6, 1.6, 15);
+            rimLight.position.set(-3.5, 3, -2);
+            gateScene.add(rimLight);
+
+            const stageDisc = new THREE.Mesh(
+                new THREE.CylinderGeometry(3.4, 3.7, 0.25, 36),
+                new THREE.MeshStandardMaterial({ color: 0x0f292e, roughness: 0.4, metalness: 0.3 })
+            );
+            stageDisc.position.y = -0.125;
+            stageDisc.receiveShadow = true;
+            gateScene.add(stageDisc);
+
+            const stageRing = new THREE.Mesh(
+                new THREE.RingGeometry(3.25, 3.42, 48),
+                new THREE.MeshBasicMaterial({ color: mode === 'apology' ? 0xf43f5e : 0xfacc15, side: THREE.DoubleSide })
+            );
+            stageRing.rotation.x = -Math.PI / 2;
+            stageRing.position.y = 0.01;
+            gateScene.add(stageRing);
+
+            const actors = [];
+            const xPositions = [-1.85, -0.62, 0.62, 1.85];
+            JAVANESE_CHARACTERS.forEach((ch, idx) => {
+                const actorObj = buildGateActorMesh(ch, mode, idx);
+                actorObj.root.position.set(xPositions[idx], 0, idx === 1 || idx === 2 ? 0.22 : 0);
+                gateScene.add(actorObj.root);
+                actors.push(actorObj);
+            });
+
+            const gateClock = new THREE.Clock();
+            function animateGate() {
+                gateAnimFrameId = requestAnimationFrame(animateGate);
+                const t = gateClock.getElapsedTime();
+
+                gateCamera.position.x = Math.sin(t * 0.55) * 0.65;
+                gateCamera.lookAt(0, 1.35, 0);
+
+                actors.forEach((act, idx) => {
+                    if (mode === 'apology') {
+                        const bow = 0.28 + Math.sin(t * 2.8 + idx * 0.4) * 0.14;
+                        act.upperBody.rotation.x = bow;
+                        act.root.position.y = Math.abs(Math.sin(t * 2.8 + idx * 0.4)) * 0.03;
+                    } else {
+                        act.root.position.y = Math.abs(Math.sin(t * 3.5 + idx * 0.7)) * 0.06;
+                        act.upperBody.rotation.z = Math.sin(t * 2.4 + idx) * 0.04;
+
+                        if (act.specialProp) {
+                            if (act.specialProp.type === 'drone') {
+                                act.specialProp.mesh.position.y = 2.35 + Math.sin(t * 4) * 0.14;
+                                act.specialProp.mesh.rotation.y = Math.sin(t * 1.5) * 0.35;
+                                act.specialProp.rotors.forEach(r => { r.rotation.y += 0.65; });
+                            } else if (act.specialProp.type === 'camera') {
+                                const flashPulse = Math.sin(t * 5) > 0.92 ? 1.8 : 0.4;
+                                act.specialProp.flash.scale.setScalar(flashPulse);
+                            } else if (act.specialProp.type === 'iphone') {
+                                act.specialProp.mesh.rotation.z = Math.sin(t * 3) * 0.12;
+                            } else if (act.specialProp.type === 'mic') {
+                                act.specialProp.mesh.rotation.z = Math.cos(t * 3.2) * 0.12;
+                            }
+                        }
+                    }
+                });
+
+                if (gateRenderer) gateRenderer.render(gateScene, gateCamera);
+            }
+            animateGate();
+
+            backBtnEl.onclick = () => {
+                overlay.classList.add('opacity-0');
+                const tid = setTimeout(() => {
+                    stopGateStage();
+                    overlay.classList.add('hidden');
+                }, 500);
+                gateTimeoutIds.push(tid);
+            };
+
+            if (mode === 'pdd') {
+                let pct = 0;
+                gateIntervalId = setInterval(() => {
+                    pct += 2.5;
+                    if (pct > 100) pct = 100;
+                    loadFillEl.style.width = `${pct}%`;
+                    loadPctEl.textContent = `${Math.round(pct)}%`;
+
+                    if (pct >= 100) {
+                        clearInterval(gateIntervalId);
+                        gateIntervalId = null;
+
+                        const t1 = setTimeout(() => {
+                            fadeScreenEl.classList.remove('hidden');
+                            requestAnimationFrame(() => {
+                                fadeScreenEl.classList.remove('opacity-0');
+                            });
+
+                            const t2 = setTimeout(() => {
+                                overlay.classList.add('opacity-0');
+                                const t3 = setTimeout(() => {
+                                    stopGateStage();
+                                    overlay.classList.add('hidden');
+                                    fadeScreenEl.classList.add('hidden', 'opacity-0');
+                                    if (typeof onReadyToEnter === 'function') onReadyToEnter();
+                                }, 650);
+                                gateTimeoutIds.push(t3);
+                            }, 1850);
+                            gateTimeoutIds.push(t2);
+                        }, 300);
+                        gateTimeoutIds.push(t1);
+                    }
+                }, 75);
+            }
+        }
+
+        function updateGameCharacter(delta) {
+            if (!isGameMode || !playerMesh) return;
+
+            let moveX = joyX;
+            let moveZ = joyY;
+
+            if (keysPressed['KeyA'] || keysPressed['ArrowLeft']) moveX -= 1;
+            if (keysPressed['KeyD'] || keysPressed['ArrowRight']) moveX += 1;
+            if (keysPressed['KeyW'] || keysPressed['ArrowUp']) moveZ -= 1;
+            if (keysPressed['KeyS'] || keysPressed['ArrowDown']) moveZ += 1;
+
+            const mag = Math.hypot(moveX, moveZ);
+            if (mag > 1) {
+                moveX /= mag;
+                moveZ /= mag;
+            }
+
+            const maxSpeed = 5.6;
+            const accelAlpha = 1 - Math.exp(-14 * delta);
+            const targetVelX = mag > 0.06 ? moveX * maxSpeed : 0;
+            const targetVelZ = mag > 0.06 ? moveZ * maxSpeed : 0;
+
+            playerVelX += (targetVelX - playerVelX) * accelAlpha;
+            playerVelZ += (targetVelZ - playerVelZ) * accelAlpha;
+
+            const currentSpeed = Math.hypot(playerVelX, playerVelZ);
+            const isMoving = currentSpeed > 0.18;
+
+            if (isMoving) {
+                const targetYaw = Math.atan2(playerVelX, playerVelZ);
+                let angleDiff = targetYaw - playerYaw;
+                while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
+                while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
+                playerYaw += angleDiff * (1 - Math.exp(-15 * delta));
+                playerMesh.rotation.y = playerYaw;
+
+                const nextX = playerPos.x + playerVelX * delta;
+                const nextZ = playerPos.z + playerVelZ * delta;
+
+                // Batasi pergerakan agar karakter tetap berada di atas ruas jalan
+                if (isPointOnRoad(nextX, nextZ)) {
+                    playerPos.x = nextX;
+                    playerPos.z = nextZ;
+                } else if (isPointOnRoad(nextX, playerPos.z)) {
+                    playerPos.x = nextX;
+                    playerVelZ = 0;
+                } else if (isPointOnRoad(playerPos.x, nextZ)) {
+                    playerPos.z = nextZ;
+                    playerVelX = 0;
+                } else {
+                    playerVelX = 0;
+                    playerVelZ = 0;
+                }
+
+                walkCycle += delta * (6 + currentSpeed * 1.1);
+                const swingIntensity = Math.min(1, currentSpeed / maxSpeed);
+                const swing = Math.sin(walkCycle) * 0.65 * swingIntensity;
+                if (playerLeftLeg) playerLeftLeg.rotation.x = swing;
+                if (playerRightLeg) playerRightLeg.rotation.x = -swing;
+                if (playerLeftArm) playerLeftArm.rotation.x = -swing * 0.75;
+                if (playerRightArm) playerRightArm.rotation.x = swing * 0.75;
+
+                if (isGrounded) {
+                    stepSoundAccum += delta * swingIntensity;
+                    if (stepSoundAccum >= 0.34) {
+                        stepSoundAccum = 0;
+                        playFootstepSound();
+                    }
+                }
+            } else {
+                const damp = Math.exp(-12 * delta);
+                if (playerLeftLeg) playerLeftLeg.rotation.x *= damp;
+                if (playerRightLeg) playerRightLeg.rotation.x *= damp;
+                if (playerLeftArm) playerLeftArm.rotation.x *= damp;
+                if (playerRightArm) playerRightArm.rotation.x *= damp;
+                stepSoundAccum = 0.25;
+            }
+
+            // Gravitasi & loncatan
+            if (!isGrounded) {
+                playerVelY -= 18.5 * delta;
+                playerPos.y += playerVelY * delta;
+                if (playerPos.y <= 0.08) {
+                    playerPos.y = 0.08;
+                    playerVelY = 0;
+                    isGrounded = true;
+                    playFootstepSound();
+                }
+            }
+
+            playerMesh.position.copy(playerPos);
+
+            // Kamera Mode Game dengan Damping Halus
+            const camAlpha = 1 - Math.exp(-10 * delta);
+            if (gameCamMode === 'follow') {
+                const backDist = 6.2;
+                const camX = playerPos.x - Math.sin(playerYaw) * backDist;
+                const camZ = playerPos.z - Math.cos(playerYaw) * backDist;
+                const desiredCam = new THREE.Vector3(camX, playerPos.y + 4.4, camZ);
+                camera.position.lerp(desiredCam, camAlpha);
+                camera.lookAt(playerPos.x, playerPos.y + 1.5, playerPos.z);
+            } else {
+                freeCamYaw += (freeCamDesiredYaw - freeCamYaw) * camAlpha;
+                freeCamPitch += (freeCamDesiredPitch - freeCamPitch) * camAlpha;
+                freeCamDist += (freeCamDesiredDist - freeCamDist) * camAlpha;
+
+                const camX = playerPos.x + Math.sin(freeCamYaw) * Math.cos(freeCamPitch) * freeCamDist;
+                const camY = playerPos.y + Math.sin(freeCamPitch) * freeCamDist;
+                const camZ = playerPos.z + Math.cos(freeCamYaw) * Math.cos(freeCamPitch) * freeCamDist;
+                camera.position.lerp(new THREE.Vector3(camX, Math.max(1.8, camY), camZ), camAlpha);
+                camera.lookAt(playerPos.x, playerPos.y + 1.4, playerPos.z);
+            }
+        }
+
+        function updateOverlayProjections(nowMs) {
+            if (nowMs - lastLabelUpdateTime < 33) return;
+            lastLabelUpdateTime = nowMs;
+
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            const tempV = new THREE.Vector3();
+
+            pinElements.forEach(({ el, worldPos }) => {
+                tempV.copy(worldPos).project(camera);
+                if (tempV.z > 1) {
+                    el.style.opacity = '0';
+                    return;
+                }
+                const sx = (tempV.x * 0.5 + 0.5) * w;
+                const sy = (-tempV.y * 0.5 + 0.5) * h;
+                el.style.opacity = isGameMode ? '0.45' : '1';
+                el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -100%)`;
+            });
+
+            streetTagElements.forEach(({ el, worldPos }) => {
+                tempV.copy(worldPos).project(camera);
+                if (tempV.z > 1) {
+                    el.style.opacity = '0';
+                    return;
+                }
+                const sx = (tempV.x * 0.5 + 0.5) * w;
+                const sy = (-tempV.y * 0.5 + 0.5) * h;
+                el.style.opacity = isGameMode ? '0.35' : '0.92';
+                el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
+            });
+        }
+
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            const delta = Math.min(clock.getDelta(), 0.05);
+            const elapsed = clock.getElapsedTime();
+
+            if (isPlayingParade && paradeCurve) {
+                paradeProgress = (paradeProgress + delta * 0.018) % 1;
+                paradeUnits.forEach((unit, idx) => {
+                    const t = (((paradeProgress + unit.offset) % 1) + 1) % 1;
+                    const pt = paradeCurve.getPointAt(t);
+                    const tangent = paradeCurve.getTangentAt(t).normalize();
+
+                    unit.mesh.position.set(pt.x, 0.08 + Math.abs(Math.sin(elapsed * 5 + idx)) * 0.05, pt.z);
+                    unit.mesh.rotation.y = Math.atan2(tangent.x, tangent.z);
+                });
+            }
+
+            if (isGameMode) {
+                updateGameCharacter(delta);
+            } else if (cameraMode === 'follow' && paradeCurve) {
+                const leadPt = paradeCurve.getPointAt(paradeProgress);
+                mapCamDesiredTarget.set(leadPt.x, 1.0, leadPt.z);
+                mapCamDesiredDist = 18.5;
+                mapCamDesiredPitch = 0.65;
+                applyMapCameraTransform(1 - Math.exp(-8 * delta));
+            } else {
+                applyMapCameraTransform(1 - Math.exp(-10 * delta));
+            }
+
+            updateCompass();
+            updateOverlayProjections(performance.now());
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initThree();
+            animate();
+        });
+    </script>
+</body>
+</html>

@@ -742,6 +742,653 @@
     </main>
 
     <!-- ========================================== -->
+        <!-- SECTION RUTE 3D INTERAKTIF (ID: rute-3d-section) -->
+        <!-- ========================================== -->
+        <section
+          id="rute-3d-section"
+          class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 scroll-mt-24 reveal active"
+        >
+          <style>
+            #rute3d-frame-wrap {
+              width: 100%;
+              aspect-ratio: 16 / 9;
+              min-height: 240px;
+              flex-shrink: 0;
+            }
+            @media (min-width: 640px) {
+              #rute3d-frame-wrap {
+                min-height: 0;
+              }
+            }
+            @keyframes rute3dCharWalk {
+              0%, 100% {
+                transform: translateY(0px) rotate(-1.5deg);
+              }
+              50% {
+                transform: translateY(-6px) rotate(1.5deg);
+              }
+            }
+            @keyframes rute3dPropMove {
+              0%, 100% {
+                transform: translateY(0px);
+              }
+              50% {
+                transform: translateY(-4px);
+              }
+            }
+            @keyframes rute3dShineSweep {
+              0% {
+                left: -120%;
+              }
+              55% {
+                left: 150%;
+              }
+              100% {
+                left: 150%;
+              }
+            }
+            .rute3d-char-motion {
+              animation: rute3dCharWalk 1.8s ease-in-out infinite;
+            }
+            .rute3d-prop-motion {
+              animation: rute3dPropMove 1.6s ease-in-out infinite;
+            }
+            .rute3d-shine-text {
+              position: relative;
+              display: inline-block;
+              overflow: hidden;
+              padding: 2px 6px;
+              border-radius: 6px;
+            }
+            .rute3d-shine-text::after {
+              content: "";
+              position: absolute;
+              top: -30%;
+              left: -120%;
+              width: 55%;
+              height: 160%;
+              background: linear-gradient(
+                115deg,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.72) 50%,
+                rgba(255, 255, 255, 0) 100%
+              );
+              transform: skewX(-20deg);
+              animation: rute3dShineSweep 3s infinite ease-in-out;
+              pointer-events: none;
+            }
+          </style>
+
+          <div
+            class="bg-white rounded-2xl shadow-sm border border-slate-200/70 p-6 sm:p-8"
+          >
+            <!-- Header Section & Tombol Fullscreen -->
+            <div
+              class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6"
+            >
+              <div class="min-w-0 min-h-[3.25rem] flex flex-col justify-center">
+                <h3 class="text-xl sm:text-2xl font-bold text-slate-900">
+                  Rute 3D Rute Arak - Arakan
+                </h3>
+                <p class="text-sm text-slate-500 mt-0.5">
+                  Khitanan massal Tajug Gede 2027
+                </p>
+              </div>
+
+              <div id="rute3d-toolbar" class="shrink-0">
+                <button
+                  id="btn-rute3d-fullscreen"
+                  type="button"
+                  class="btn-interactive inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-dark text-white font-semibold text-xs sm:text-sm transition duration-200 shadow-sm cursor-pointer whitespace-nowrap"
+                >
+                  <svg
+                    class="w-4 h-4 mr-2 shrink-0"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"
+                    ></path>
+                  </svg>
+                  <span>Fullscreen</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Anchor Tempat Kembali Bingkai Saat Keluar Fullscreen -->
+            <div id="rute3d-frame-anchor">
+              <!-- Bingkai Sama Persis Seperti Frame di Atas -->
+              <div
+                id="rute3d-frame-wrap"
+                class="w-full aspect-16/9 shrink-0 rounded-xl border border-slate-200 overflow-hidden bg-slate-950 flex items-center justify-center relative shadow-inner select-none"
+              >
+                <!-- Tombol Keluar Fullscreen -->
+                <button
+                  id="btn-rute3d-exit"
+                  type="button"
+                  class="hidden fixed top-3 right-3 z-[2147483647] px-3.5 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 text-white border border-white/30 text-xs font-bold shadow-2xl cursor-pointer"
+                >
+                  ✕ Keluar
+                </button>
+
+                <!-- Tampilan Saat RUTE_3D_ENABLED = false -->
+                <div
+                  id="rute3d-coming-soon"
+                  class="hidden absolute inset-0 w-full h-full flex-col items-center justify-center gap-2 sm:gap-3 p-3 sm:p-6 text-center bg-slate-950 text-white"
+                >
+                  <div
+                    id="rute3d-char-stage"
+                    class="rute3d-char-motion flex items-center justify-center"
+                  ></div>
+                  <h4 class="text-sm sm:text-2xl font-extrabold text-white tracking-tight">
+                    Rute 3D Segera Hadir
+                  </h4>
+                </div>
+
+                <!-- Frame rute.html Penuh Mengikuti Bingkai -->
+                <iframe
+                  id="rute3d-iframe"
+                  data-src="rute.html"
+                  title="Rute 3D Arak-Arakan Tajug Gede 2027"
+                  class="absolute inset-0 w-full h-full border-0 block"
+                  allow="fullscreen; accelerometer; gyroscope"
+                  allowfullscreen
+                ></iframe>
+              </div>
+            </div>
+
+            <!-- Copyright dengan Animasi Cahaya Mengkilap -->
+            <div
+              class="mt-4 pt-3 border-t border-slate-100 text-center text-xs font-semibold text-slate-600"
+            >
+              <span class="rute3d-shine-text">
+                dibuat oleh Karangsari Culture X Fan Visual
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <script>
+      (function () {
+        // GERBANG ADMIN: ubah ke false untuk menampilkan "Rute 3D Segera Hadir"
+        var RUTE_3D_ENABLED = true;
+
+        var activeFullscreen = false;
+
+        // 4 Karakter dari rute.html: Bagas, Raden Danang, Sekar, Nawang
+        var RUTE_3D_CHARS = [
+          // 1. Bagas
+          '<svg viewBox="0 0 130 140" class="w-16 h-20 sm:w-28 sm:h-32" fill="none">' +
+            '<g class="rute3d-prop-motion">' +
+            '<rect x="40" y="10" width="50" height="8" rx="4" fill="#e2e8f0"/>' +
+            '<line x1="22" y1="14" x2="108" y2="14" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>' +
+            '</g>' +
+            '<circle cx="65" cy="46" r="13" fill="#c68652"/>' +
+            '<path d="M52 43C52 35 58 31 65 31C72 31 78 35 78 43Z" fill="#18181b"/>' +
+            '<rect x="46" y="61" width="38" height="34" rx="8" fill="#1d4ed8"/>' +
+            '<path d="M49 71Q65 64 81 71" stroke="#e0f2fe" stroke-width="2.5" stroke-linecap="round"/>' +
+            '<rect x="50" y="95" width="12" height="28" rx="4" fill="#1e293b"/>' +
+            '<rect x="68" y="95" width="12" height="28" rx="4" fill="#1e293b"/>' +
+          '</svg>',
+
+          // 2. Raden Danang
+          '<svg viewBox="0 0 130 140" class="w-16 h-20 sm:w-28 sm:h-32" fill="none">' +
+            '<circle cx="65" cy="46" r="13" fill="#8d5524"/>' +
+            '<ellipse cx="65" cy="35" rx="16" ry="5" fill="#78350f"/>' +
+            '<circle cx="65" cy="33" r="6" fill="#78350f"/>' +
+            '<rect x="46" y="61" width="38" height="34" rx="8" fill="#111827"/>' +
+            '<line x1="46" y1="84" x2="84" y2="84" stroke="#facc15" stroke-width="3"/>' +
+            '<g class="rute3d-prop-motion">' +
+            '<rect x="50" y="66" width="30" height="16" rx="3" fill="#0f172a" stroke="#facc15" stroke-width="1.8"/>' +
+            '<circle cx="65" cy="74" r="5" fill="#38bdf8"/>' +
+            '</g>' +
+            '<rect x="50" y="95" width="12" height="28" rx="4" fill="#78350f"/>' +
+            '<rect x="68" y="95" width="12" height="28" rx="4" fill="#78350f"/>' +
+          '</svg>',
+
+          // 3. Sekar
+          '<svg viewBox="0 0 130 140" class="w-16 h-20 sm:w-28 sm:h-32" fill="none">' +
+            '<circle cx="65" cy="45" r="12.5" fill="#d99b66"/>' +
+            '<path d="M52 42C52 34 58 30 65 30C72 30 78 34 78 42" fill="#1f1612"/>' +
+            '<circle cx="65" cy="31" r="6" fill="#1f1612"/>' +
+            '<path d="M47 61H83L87 96H43L47 61Z" fill="#9f1239"/>' +
+            '<path d="M50 65L65 78L80 65" stroke="#fde68a" stroke-width="2.2"/>' +
+            '<g class="rute3d-prop-motion">' +
+            '<rect x="81" y="52" width="14" height="24" rx="2.5" fill="#d6d3d1" stroke="#38bdf8" stroke-width="1.4"/>' +
+            '<circle cx="85" cy="57" r="1.8" fill="#0f172a"/>' +
+            '<circle cx="85" cy="61" r="1.8" fill="#0f172a"/>' +
+            '</g>' +
+            '<rect x="51" y="96" width="11" height="27" rx="4" fill="#451a03"/>' +
+            '<rect x="68" y="96" width="11" height="27" rx="4" fill="#451a03"/>' +
+          '</svg>',
+
+          // 4. Nawang
+          '<svg viewBox="0 0 130 140" class="w-16 h-20 sm:w-28 sm:h-32" fill="none">' +
+            '<circle cx="65" cy="45" r="12.5" fill="#9c6137"/>' +
+            '<path d="M52 42C52 34 58 30 65 30C72 30 78 34 78 42" fill="#171717"/>' +
+            '<path d="M47 61H83L86 96H44L47 61Z" fill="#b45309"/>' +
+            '<path d="M44 61Q65 74 88 62" stroke="#fef08a" stroke-width="3" stroke-linecap="round"/>' +
+            '<g class="rute3d-prop-motion">' +
+            '<line x1="85" y1="72" x2="96" y2="50" stroke="#18181b" stroke-width="3.5" stroke-linecap="round"/>' +
+            '<circle cx="97" cy="48" r="5.5" fill="#facc15"/>' +
+            '</g>' +
+            '<rect x="51" y="96" width="11" height="27" rx="4" fill="#292524"/>' +
+            '<rect x="68" y="96" width="11" height="27" rx="4" fill="#292524"/>' +
+          '</svg>'
+        ];
+
+        function pickCharacterIndex() {
+          var len = RUTE_3D_CHARS.length;
+          var seed = 0;
+
+          try {
+            var kSeed = "rute3d_dev_seed_v20";
+            var s = localStorage.getItem(kSeed);
+            if (!s) {
+              s = String(Math.floor(Math.random() * 100000));
+              localStorage.setItem(kSeed, s);
+            }
+            for (var i = 0; i < s.length; i++) seed += s.charCodeAt(i);
+          } catch (e) {
+            seed = navigator.userAgent.length;
+          }
+
+          var count = 0;
+          try {
+            var kCount = "rute3d_visit_count_v20";
+            count = parseInt(localStorage.getItem(kCount) || "0", 10) + 1;
+            localStorage.setItem(kCount, String(count));
+          } catch (e) {
+            count = Math.floor(Date.now() / 1000);
+          }
+
+          return (seed + count) % len;
+        }
+
+        function renderLockedCharacter() {
+          var stage = document.getElementById("rute3d-char-stage");
+          if (!stage) return;
+          stage.innerHTML = RUTE_3D_CHARS[pickCharacterIndex()];
+        }
+
+        function isMobileDevice() {
+          return window.innerWidth < 768 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        }
+
+        function getViewportSize() {
+          var vv = window.visualViewport;
+          return {
+            w: vv && vv.width ? Math.round(vv.width) : window.innerWidth,
+            h: vv && vv.height ? Math.round(vv.height) : window.innerHeight
+          };
+        }
+
+        function applyMobilePreviewZoom() {
+          var wrap = document.getElementById("rute3d-frame-wrap");
+          var iframe = document.getElementById("rute3d-iframe");
+          if (!wrap || !iframe) return;
+
+          if (activeFullscreen || !RUTE_3D_ENABLED || !isMobileDevice()) {
+            iframe.style.width = "";
+            iframe.style.height = "";
+            iframe.style.top = "";
+            iframe.style.left = "";
+            iframe.style.right = "";
+            iframe.style.bottom = "";
+            iframe.style.maxWidth = "";
+            iframe.style.maxHeight = "";
+            iframe.style.transformOrigin = "";
+            iframe.style.transform = "";
+            return;
+          }
+
+          var rect = wrap.getBoundingClientRect();
+          if (rect.width <= 0 || rect.height <= 0) return;
+
+          var virtualW = 1280;
+          var virtualH = 720;
+          var scale = Math.min(rect.width / virtualW, rect.height / virtualH);
+
+          iframe.style.position = "absolute";
+          iframe.style.top = "50%";
+          iframe.style.left = "50%";
+          iframe.style.right = "auto";
+          iframe.style.bottom = "auto";
+          iframe.style.width = virtualW + "px";
+          iframe.style.height = virtualH + "px";
+          iframe.style.maxWidth = "none";
+          iframe.style.maxHeight = "none";
+          iframe.style.transformOrigin = "center center";
+          iframe.style.transform = "translate(-50%, -50%) scale(" + scale + ")";
+        }
+
+        function syncFrameSizeWithTopSection() {
+          if (activeFullscreen) return;
+          var wrap = document.getElementById("rute3d-frame-wrap");
+          if (!wrap) return;
+
+          var topFrame = document.querySelector("#rute-section .aspect-16\\/9, #rute-section [class*='aspect-']");
+          if (topFrame && topFrame.id !== "rute3d-frame-wrap") {
+            var rect = topFrame.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+              wrap.style.width = rect.width + "px";
+              wrap.style.height = rect.height + "px";
+              wrap.style.aspectRatio = "16 / 9";
+              applyMobilePreviewZoom();
+              return;
+            }
+          }
+
+          wrap.style.width = "";
+          wrap.style.height = "";
+          wrap.style.aspectRatio = "16 / 9";
+          applyMobilePreviewZoom();
+        }
+
+        function syncRute3DGate() {
+          var iframe = document.getElementById("rute3d-iframe");
+          var comingSoon = document.getElementById("rute3d-coming-soon");
+          var toolbar = document.getElementById("rute3d-toolbar");
+          if (!iframe || !comingSoon) return;
+
+          syncFrameSizeWithTopSection();
+
+          if (RUTE_3D_ENABLED) {
+            comingSoon.classList.add("hidden");
+            comingSoon.classList.remove("flex");
+            iframe.classList.remove("hidden");
+            if (toolbar) toolbar.classList.remove("hidden");
+
+            var targetSrc = iframe.getAttribute("data-src") || "rute.html";
+            if (iframe.getAttribute("src") !== targetSrc) {
+              iframe.setAttribute("src", targetSrc);
+            }
+            applyMobilePreviewZoom();
+          } else {
+            if (activeFullscreen) {
+              closeRute3DFullscreen();
+            }
+            iframe.removeAttribute("src");
+            iframe.classList.add("hidden");
+            renderLockedCharacter();
+            comingSoon.classList.remove("hidden");
+            comingSoon.classList.add("flex");
+            if (toolbar) toolbar.classList.add("hidden");
+          }
+        }
+
+        function notifyIframeResize() {
+          var iframe = document.getElementById("rute3d-iframe");
+          if (!iframe) return;
+          try {
+            if (iframe.contentWindow) {
+              iframe.contentWindow.dispatchEvent(new Event("resize"));
+            }
+          } catch (e) {}
+        }
+
+        function ensureBackdropEl() {
+          var backdrop = document.getElementById("rute3d-fs-backdrop");
+          if (!backdrop) {
+            backdrop = document.createElement("div");
+            backdrop.id = "rute3d-fs-backdrop";
+            backdrop.style.position = "fixed";
+            backdrop.style.inset = "0";
+            backdrop.style.zIndex = "2147483639";
+            backdrop.style.background = "#020617";
+            backdrop.style.overflow = "hidden";
+            backdrop.style.display = "none";
+            document.body.appendChild(backdrop);
+          }
+          return backdrop;
+        }
+
+        function applyFullscreenLayout() {
+          var wrap = document.getElementById("rute3d-frame-wrap");
+          var anchor = document.getElementById("rute3d-frame-anchor");
+          var exitBtn = document.getElementById("btn-rute3d-exit");
+          var backdrop = ensureBackdropEl();
+          if (!wrap) return;
+
+          if (activeFullscreen && RUTE_3D_ENABLED) {
+            var vp = getViewportSize();
+            var vw = vp.w;
+            var vh = vp.h;
+            var rotateHorizontal = isMobileDevice() && vh > vw;
+
+            backdrop.style.display = "block";
+            backdrop.style.width = vw + "px";
+            backdrop.style.height = vh + "px";
+
+            if (wrap.parentElement !== document.body) {
+              document.body.appendChild(wrap);
+            }
+
+            applyMobilePreviewZoom();
+
+            wrap.style.position = "fixed";
+            wrap.style.zIndex = "2147483640";
+            wrap.style.maxWidth = "none";
+            wrap.style.maxHeight = "none";
+            wrap.style.margin = "0";
+            wrap.style.border = "0";
+            wrap.style.borderRadius = "0";
+            wrap.style.aspectRatio = "auto";
+            wrap.style.overflow = "hidden";
+            wrap.style.background = "#020617";
+
+            if (rotateHorizontal) {
+              wrap.style.top = "50%";
+              wrap.style.left = "50%";
+              wrap.style.right = "auto";
+              wrap.style.bottom = "auto";
+              wrap.style.width = vh + "px";
+              wrap.style.height = vw + "px";
+              wrap.style.transformOrigin = "center center";
+              wrap.style.transform = "translate(-50%, -50%) rotate(90deg)";
+            } else {
+              wrap.style.top = "0";
+              wrap.style.left = "0";
+              wrap.style.right = "0";
+              wrap.style.bottom = "0";
+              wrap.style.width = vw + "px";
+              wrap.style.height = vh + "px";
+              wrap.style.transformOrigin = "top left";
+              wrap.style.transform = "none";
+            }
+
+            if (exitBtn) {
+              if (exitBtn.parentElement !== document.body) {
+                document.body.appendChild(exitBtn);
+              }
+              exitBtn.classList.remove("hidden");
+            }
+
+            document.documentElement.style.overflow = "hidden";
+            document.body.style.overflow = "hidden";
+
+            setTimeout(notifyIframeResize, 90);
+          } else {
+            if (anchor && wrap.parentElement !== anchor) {
+              anchor.appendChild(wrap);
+            }
+            if (exitBtn && wrap && exitBtn.parentElement !== wrap) {
+              wrap.appendChild(exitBtn);
+            }
+            if (exitBtn) {
+              exitBtn.classList.add("hidden");
+            }
+
+            backdrop.style.display = "none";
+
+            wrap.style.position = "";
+            wrap.style.top = "";
+            wrap.style.left = "";
+            wrap.style.right = "";
+            wrap.style.bottom = "";
+            wrap.style.width = "";
+            wrap.style.height = "";
+            wrap.style.maxWidth = "";
+            wrap.style.maxHeight = "";
+            wrap.style.margin = "";
+            wrap.style.border = "";
+            wrap.style.borderRadius = "";
+            wrap.style.transformOrigin = "";
+            wrap.style.transform = "";
+            wrap.style.zIndex = "";
+            wrap.style.overflow = "";
+            wrap.style.background = "";
+            wrap.style.aspectRatio = "16 / 9";
+
+            syncFrameSizeWithTopSection();
+
+            document.documentElement.style.overflow = "";
+            document.body.style.overflow = "";
+
+            setTimeout(notifyIframeResize, 90);
+          }
+        }
+
+        function enterNativeFullscreen(el) {
+          if (!el) return;
+          try {
+            var fn =
+              el.requestFullscreen ||
+              el.webkitRequestFullscreen ||
+              el.mozRequestFullScreen ||
+              el.msRequestFullscreen;
+            if (fn) {
+              var promise = fn.call(el);
+              if (promise && promise.catch) {
+                promise.catch(function () {});
+              }
+            }
+          } catch (e) {}
+        }
+
+        function leaveNativeFullscreen() {
+          try {
+            var fsEl =
+              document.fullscreenElement ||
+              document.webkitFullscreenElement ||
+              document.mozFullScreenElement ||
+              document.msFullscreenElement;
+            if (fsEl) {
+              var fn =
+                document.exitFullscreen ||
+                document.webkitExitFullscreen ||
+                document.mozCancelFullScreen ||
+                document.msExitFullscreen;
+              if (fn) {
+                var promise = fn.call(document);
+                if (promise && promise.catch) {
+                  promise.catch(function () {});
+                }
+              }
+            }
+          } catch (e) {}
+        }
+
+        function openRute3DFullscreen() {
+          if (!RUTE_3D_ENABLED) return;
+          activeFullscreen = true;
+          applyFullscreenLayout();
+
+          try {
+            if (isMobileDevice() && screen.orientation && screen.orientation.lock) {
+              var lockP = screen.orientation.lock("landscape");
+              if (lockP && lockP.catch) {
+                lockP.catch(function () {});
+              }
+            }
+          } catch (e) {}
+
+          var vp = getViewportSize();
+          var isPortraitMobile = isMobileDevice() && vp.h > vp.w;
+          if (!isPortraitMobile) {
+            var wrap = document.getElementById("rute3d-frame-wrap");
+            enterNativeFullscreen(wrap);
+          }
+        }
+
+        function closeRute3DFullscreen() {
+          activeFullscreen = false;
+          leaveNativeFullscreen();
+          applyFullscreenLayout();
+
+          try {
+            if (screen.orientation && screen.orientation.unlock) {
+              screen.orientation.unlock();
+            }
+          } catch (e) {}
+        }
+
+        function onFullscreenChange() {
+          var fsEl =
+            document.fullscreenElement ||
+            document.webkitFullscreenElement ||
+            document.mozFullScreenElement ||
+            document.msFullscreenElement;
+          var vp = getViewportSize();
+          var isPortraitMobile = isMobileDevice() && vp.h > vp.w;
+
+          if (!fsEl && !isPortraitMobile && activeFullscreen) {
+            activeFullscreen = false;
+            applyFullscreenLayout();
+          } else if (activeFullscreen) {
+            applyFullscreenLayout();
+          }
+        }
+
+        function bindRute3D() {
+          syncRute3DGate();
+          setTimeout(syncFrameSizeWithTopSection, 150);
+
+          var btnFs = document.getElementById("btn-rute3d-fullscreen");
+          var btnExit = document.getElementById("btn-rute3d-exit");
+
+          if (btnFs) {
+            btnFs.onclick = openRute3DFullscreen;
+          }
+          if (btnExit) {
+            btnExit.onclick = closeRute3DFullscreen;
+          }
+        }
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", bindRute3D);
+        } else {
+          bindRute3D();
+        }
+
+        window.addEventListener("load", syncFrameSizeWithTopSection);
+
+        document.addEventListener("fullscreenchange", onFullscreenChange);
+        document.addEventListener("webkitfullscreenchange", onFullscreenChange);
+
+        window.addEventListener("resize", function () {
+          if (activeFullscreen) {
+            applyFullscreenLayout();
+          } else {
+            syncFrameSizeWithTopSection();
+          }
+        });
+
+        window.addEventListener("orientationchange", function () {
+          if (activeFullscreen) {
+            setTimeout(applyFullscreenLayout, 140);
+          } else {
+            setTimeout(syncFrameSizeWithTopSection, 140);
+          }
+        });
+      })();
+    </script>
+    
+    <!-- ========================================== -->
     <!-- FOOTER ELEGAN DENGAN LENGKUNGAN ATAS       -->
     <!-- ========================================== -->
     <footer class="relative bg-slate-900 text-white pt-12 pb-8 mt-12">
@@ -1173,9 +1820,6 @@ panitiaKhitanList: [
 // Daftar Kontak Khusus Panitia Arak-Arakan
 panitiaArakanList: [
   { nama: "Pak Kamto", no: "6285321177575"},
-   { nama: "Mandor Feri", no: "6281324003660"},
-   { nama: "Rw Yayun", no: "6281222106567"},
-   { nama: "Pak Nono", no: "6285224113642"}
  
 ],
 

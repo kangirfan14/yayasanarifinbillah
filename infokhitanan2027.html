@@ -211,6 +211,12 @@
               class="text-sm font-semibold text-slate-700 hover:text-brand transition"
               >Rute Acara</a
             >
+
+            <a
+              href="#bantuan-popup-section"
+              class="text-sm font-semibold text-slate-700 hover:text-brand transition"
+              >Info Acara</a
+            >
           </nav>
 
           <!-- Mobile Hamburger Button -->
@@ -267,7 +273,7 @@
     >
       <div class="p-5 space-y-4">
         <div class="text-xs font-bold text-slate-400 uppercase tracking-wider">
-          Navigasi Menu
+         
         </div>
         <div
           class="space-y-1 bg-slate-50 p-3 rounded-xl border border-slate-100"
@@ -292,6 +298,12 @@
             class="mobile-nav-link block px-3 py-2 text-sm font-semibold text-slate-700 hover:text-brand hover:bg-slate-50 rounded-lg transition"
             >Rute Acara</a
           >
+
+         <a
+              href="#bantuan-popup-section"
+              class="mobile-nav-link block px-3 py-2 text-sm font-semibold text-slate-700 hover:text-brand hover:bg-slate-50 rounded-lg transition"
+              >Info Acara</a
+            >
         </div>
       </div>
     </div>
@@ -911,6 +923,288 @@
             </div>
           </div>
         </section>
+
+
+
+
+
+<!-- ========================================== -->
+<!-- POP-UP BANTUAN KONTAK PANITIA (ID: bantuan-popup-section) -->
+<!-- ========================================== -->
+<section
+  id="bantuan-popup-section"
+  aria-modal="true"
+  role="dialog"
+  aria-labelledby="bantuan-popup-title"
+  class="fixed inset-0 z-[2147483645] hidden items-center justify-center p-4 sm:p-6 select-none"
+>
+  <style>
+    #bantuan-popup-section {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+      transform: none !important;
+    }
+    #bantuan-popup-section.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+    #bantuan-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+    #bantuan-card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 30rem;
+      max-height: calc(100dvh - 2rem);
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 1.25rem;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(18px) scale(0.96);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+    }
+    #bantuan-popup-section.is-open #bantuan-card {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .bantuan-wa-link {
+      transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .bantuan-wa-link:hover {
+      transform: translateY(-1px);
+    }
+    .bantuan-wa-link:active {
+      transform: scale(0.985);
+    }
+  </style>
+
+  <!-- Latar Gelap (Klik untuk Menutup) -->
+  <div id="bantuan-backdrop" aria-hidden="true"></div>
+
+  <!-- Kotak Pop-Up Putih di Tengah Layar -->
+  <div id="bantuan-card">
+    <!-- Header -->
+    <div class="flex items-start justify-between gap-3 px-5 sm:px-6 pt-5 pb-4 border-b border-slate-100 bg-white">
+      <div class="min-w-0">
+      
+        <h3 id="bantuan-popup-title" class="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+          Hubungi Panitia
+        </h3>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+          Tanyakan Masalah Acara Ini.
+        </p>
+      </div>
+
+     
+    </div>
+
+    <!-- Daftar Nomor Panitia -->
+    <div id="bantuan-contact-list" class="p-4 sm:p-6 space-y-3 overflow-y-auto bg-white"></div>
+
+    <!-- Footer Tombol Tutup -->
+    <div class="px-5 sm:px-6 py-3.5 bg-slate-50/90 border-t border-slate-100 flex items-center justify-between gap-3">
+      <span class="text-[11px] text-slate-400">
+        Layanan informasi resmi acara
+      </span>
+      <button
+        id="btn-tutup-bantuan-bawah"
+        type="button"
+        class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold transition cursor-pointer"
+      >
+        Tutup
+      </button>
+    </div>
+  </div>
+</section>
+<script>
+  (function () {
+    // DAFTAR KONTAK PANITIA (bisa ditambah/dikurangi sesuai kebutuhan)
+    var PANITIA_KONTAK = [
+      {
+        nama: "Mandor Feri",
+        divisi: "Untuk Informasi Arak - arakan",
+        nomor: "081324003660",
+        pesan: "Halo Pak Mandor, saya ingin bertanya terkait informasi arak - arakan di acara khitanan massal Tajug Gede 2027."
+      },
+      {
+        nama: "Pak Kamto",
+        divisi: "Untuk Informasi Arak - arakan",
+        nomor: "085321177575",
+        pesan: "Halo Pak Kamto, saya ingin bertanya terkait informasi arak - arakan di acara khitanan massal Tajug Gede 2027."
+      },
+      {
+        nama: "Ibu Cimi",
+        divisi: "Untuk Informasi Peserta Khitan",
+        nomor: "081222567845",
+        pesan: "Halo Ibu Cimi, saya ingin menanyakan detail mengenai peserta khitanan massal di tajug gede 2027."
+      }
+    ];
+
+    var closeTimer = null;
+
+    function formatWaNumber(raw) {
+      var digits = String(raw || "").replace(/\D+/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("0")) {
+        return "62" + digits.slice(1);
+      }
+      if (digits.startsWith("62")) {
+        return digits;
+      }
+      return "62" + digits;
+    }
+
+    function formatDisplayPhone(raw) {
+      var digits = String(raw || "").replace(/\D+/g, "");
+      if (!digits) return "";
+      return digits.replace(/(\d{4})(?=\d)/g, "$1-");
+    }
+
+    function buildWaUrl(item) {
+      var waNum = formatWaNumber(item.nomor);
+      if (!waNum) return "#";
+      var text = item.pesan ? "?text=" + encodeURIComponent(item.pesan) : "";
+      return "https://wa.me/" + waNum + text;
+    }
+
+    function renderContacts() {
+      var listEl = document.getElementById("bantuan-contact-list");
+      if (!listEl) return;
+
+      listEl.innerHTML = PANITIA_KONTAK.map(function (item) {
+        var href = buildWaUrl(item);
+        var phoneLabel = formatDisplayPhone(item.nomor);
+
+        return (
+          '<a href="' + href + '" target="_blank" rel="noopener noreferrer" ' +
+          'class="bantuan-wa-link group flex items-center justify-between gap-3 p-3.5 rounded-xl bg-white hover:bg-emerald-50/50 border border-slate-200/90 hover:border-emerald-300 shadow-2xs hover:shadow-sm">' +
+            '<div class="min-w-0 flex-1">' +
+              '<div class="flex items-center gap-2">' +
+                '<span class="font-bold text-sm text-slate-900 truncate">' + item.nama + '</span>' +
+              '</div>' +
+              '<p class="text-xs text-slate-500 truncate mt-0.5">' + item.divisi + '</p>' +
+              '<p class="text-xs font-semibold text-emerald-700 mt-1">' + phoneLabel + '</p>' +
+            '</div>' +
+            '<span class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 group-hover:bg-emerald-700 text-white text-xs font-semibold shadow-2xs">' +
+              '<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">' +
+                '<path d="M20.52 3.48A11.82 11.82 0 0 0 12.07 0C5.49 0 .14 5.35.14 11.93c0 2.1.55 4.15 1.6 5.96L0 24l6.29-1.65a11.9 11.9 0 0 0 5.78 1.47h.01c6.58 0 11.93-5.35 11.93-11.93 0-3.19-1.24-6.19-3.5-8.41zM12.08 21.8h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.73.98 1-3.64-.24-.37a9.84 9.84 0 0 1-1.51-5.23c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.82 9.82 0 0 1 2.89 7c0 5.45-4.44 9.88-9.9 9.88zm5.43-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5s1.07 2.9 1.22 3.1c.15.2 2.11 3.22 5.11 4.52.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.76-.72 2.01-1.41.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/>' +
+              '</svg>' +
+              '<span>Chat WA</span>' +
+            '</span>' +
+          '</a>'
+        );
+      }).join("");
+    }
+
+    function openBantuanPopup(event) {
+      if (event && typeof event.preventDefault === "function") {
+        event.preventDefault();
+      }
+      var popup = document.getElementById("bantuan-popup-section");
+      if (!popup) return;
+
+      if (closeTimer) {
+        clearTimeout(closeTimer);
+        closeTimer = null;
+      }
+
+      renderContacts();
+      popup.classList.remove("hidden");
+      popup.classList.add("flex");
+
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          popup.classList.add("is-open");
+        });
+      });
+
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeBantuanPopup() {
+      var popup = document.getElementById("bantuan-popup-section");
+      if (!popup) return;
+
+      popup.classList.remove("is-open");
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
+
+      closeTimer = setTimeout(function () {
+        popup.classList.remove("flex");
+        popup.classList.add("hidden");
+      }, 260);
+    }
+
+    // Fungsi global agar mudah dipanggil dari mana saja
+    window.bukaPopupBantuan = openBantuanPopup;
+    window.tutupPopupBantuan = closeBantuanPopup;
+
+    function bindBantuanEvents() {
+      var popup = document.getElementById("bantuan-popup-section");
+      var backdrop = document.getElementById("bantuan-backdrop");
+      var btnCloseTop = document.getElementById("btn-tutup-bantuan");
+      var btnCloseBottom = document.getElementById("btn-tutup-bantuan-bawah");
+
+      if (backdrop) backdrop.addEventListener("click", closeBantuanPopup);
+      if (btnCloseTop) btnCloseTop.addEventListener("click", closeBantuanPopup);
+      if (btnCloseBottom) btnCloseBottom.addEventListener("click", closeBantuanPopup);
+
+      if (popup) {
+        popup.addEventListener("click", function (e) {
+          if (e.target === popup) {
+            closeBantuanPopup();
+          }
+        });
+      }
+
+      // Tangkap klik tombol pemanggil di navbar (href="#bantuan-popup-section", data-bantuan-trigger, atau id/teks "Bantuan")
+      document.addEventListener("click", function (e) {
+        var trigger = e.target.closest(
+          '[href="#bantuan-popup-section"], [data-bantuan-trigger], #btn-bantuan, #nav-bantuan'
+        );
+        if (trigger) {
+          openBantuanPopup(e);
+          return;
+        }
+
+        var navLink = e.target.closest("header a, header button, nav a, nav button");
+        if (navLink && navLink.textContent && navLink.textContent.trim().toLowerCase() === "bantuan") {
+          openBantuanPopup(e);
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          var popupEl = document.getElementById("bantuan-popup-section");
+          if (popupEl && popupEl.classList.contains("is-open")) {
+            closeBantuanPopup();
+          }
+        }
+      });
+    }
+
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", bindBantuanEvents);
+    } else {
+      bindBantuanEvents();
+    }
+  })();
+</script>
+
 
         <script>
       (function () {
@@ -1820,6 +2114,9 @@ panitiaKhitanList: [
 // Daftar Kontak Khusus Panitia Arak-Arakan
 panitiaArakanList: [
   { nama: "Pak Kamto", no: "6285321177575"},
+  { nama: "Mandor Feri", no: "6281324003660" },
+   { nama: "Pak Rw Yayun", no: "6281222106567" },
+    { nama: "Pak Nono", no: "6285224113642" }
  
 ],
 

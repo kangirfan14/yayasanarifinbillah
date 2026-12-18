@@ -1,16 +1,55 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <link rel="icon" type="image/png" href="LOGO YAYASAN_20240220_153932_0000.png" />
+    <link rel="icon" type="image/png" href="LOGO YAYASAN_20240220_153932_0000.png" />
     <title>YAYASAN PENDIDIKAN ARIFIN BILLAH</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                DEFAULT: "#18475F",
+                dark: "#0F3042",
+                light: "#235D7C",
+                accent: "#D4AF37",
+                bg: "#F8FAFC",
+              },
+            },
+            aspectRatio: {
+              "16/9": "16 / 9",
+            },
+          },
+        },
+      };
+    </script>
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
     />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <style>
+      body {
+        font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      }
+      .islamic-pattern {
+        background-color: #f8fafc;
+        background-image:
+          radial-gradient(#18475f 0.65px, transparent 0.65px),
+          radial-gradient(#18475f 0.65px, #f8fafc 0.65px);
+        background-size: 26px 26px;
+        background-position:
+          0 0,
+          13px 13px;
+      }
       @keyframes shine {
         0% {
           background-position: -200% 0;
@@ -33,78 +72,110 @@
         background: linear-gradient(
           90deg,
           transparent,
-          rgba(255, 255, 255, 0.4),
+          rgba(255, 255, 255, 0.55),
           transparent
         );
         animation: shine 3s infinite linear;
+        pointer-events: none;
       }
+      .btn-interactive:active {
+        transform: scale(0.97);
+      }
+
+      /* Pop-up Khitanan 2027: Muncul halus dari bawah ke atas */
+      #khitanan-2027-popup-section {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.35s ease, visibility 0.35s ease;
+      }
+      #khitanan-2027-popup-section.is-open {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+      }
+      #khitanan-2027-popup-card {
+        transform: translateY(48px);
+        opacity: 0;
+        transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.38s ease;
+      }
+      #khitanan-2027-popup-section.is-open #khitanan-2027-popup-card {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      #khitanan-2027-popup-section.is-leaving #khitanan-2027-popup-card {
+        transform: translateY(-24px) scale(0.98);
+        opacity: 0;
+        transition: transform 0.38s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.32s ease;
+      }
+
       ::-webkit-scrollbar {
-        width: 5px;
+        width: 6px;
       }
       ::-webkit-scrollbar-track {
         background: #f1f5f9;
       }
       ::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
+        background: #18475f;
         border-radius: 4px;
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        background: #94a3b8;
       }
     </style>
   </head>
+
   <body
-    class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col justify-between selection:bg-blue-600 selection:text-white"
+    class="bg-slate-50 islamic-pattern text-slate-800 antialiased min-h-screen flex flex-col justify-between selection:bg-brand selection:text-white overflow-x-hidden"
   >
-    <!-- TOP HEADER -->
+    <!-- TOP HEADER (TANPA NAVBAR MENU: LOGO + KILAP DI KIRI, JAM + TANGGAL DI KANAN) -->
     <header
-      class="px-4 sm:px-6 py-4 flex flex-col sm:flex-row justify-between items-center gap-3 border-b border-slate-200 bg-white shadow-sm sticky top-0 z-50"
+      class="px-4 sm:px-6 py-4 flex items-center justify-between gap-3 border-b border-slate-200/80 bg-white/95 backdrop-blur-md shadow-sm sticky top-0 z-40"
     >
-      <div
-        class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start"
-      >
-        <div class="flex items-center gap-3">
-          <div
-            id="pub-logo-container"
-            class="w-11 h-11 rounded-full flex items-center justify-center overflow-hidden shrink-0 shine-logo bg-transparent"
-          >
-            <i class="fa-solid fa-mosque text-blue-600 text-lg"></i>
-          </div>
-          <div>
-            <h1
-              id="pub-foundation-name"
-              class="font-bold text-sm sm:text-base md:text-lg tracking-wide text-slate-900 uppercase leading-tight"
-            >
-              YAYASAN PENDIDIKAN ARIFIN BILAH
-            </h1>
-            <p class="text-[11px] text-slate-500 font-medium">
-              Pantau Dari Mana Saja
-            </p>
-          </div>
+      <div class="flex items-center gap-3 min-w-0">
+        <div
+          id="pub-logo-container"
+          class="w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-slate-200 bg-white flex items-center justify-center overflow-hidden shrink-0 shine-logo shadow-xs"
+        >
+          <img
+            src="logo yayasan.png"
+            alt="Logo Yayasan"
+            class="w-full h-full object-contain rounded-full"
+            onerror="this.onerror=null; this.src='LOGO YAYASAN_20240220_153932_0000.png';"
+          />
         </div>
-        <!-- Jam versi mobile di pojok kanan atas bar -->
-        <div class="block sm:hidden text-right">
-          <div
-            id="live-clock-mobile"
-            class="text-lg font-mono font-bold text-blue-600 leading-none"
+        <div class="min-w-0">
+          <h1
+            id="pub-foundation-name"
+            class="font-bold text-sm sm:text-base md:text-lg tracking-wide text-slate-900 uppercase leading-tight truncate"
           >
-            00.00.00
-          </div>
-          <div id="live-date-mobile" class="text-[10px] text-slate-500 mt-0.5">
-            ...
-          </div>
+            YAYASAN PENDIDIKAN ARIFIN BILLAH
+          </h1>
+          <p class="text-[11px] text-slate-500 font-medium truncate">
+            Pantau Dari Mana Saja
+          </p>
         </div>
       </div>
 
-      <!-- Live Clock & Date versi Desktop -->
-      <div class="hidden sm:block text-right">
+      <!-- Jam & Tanggal Mobile -->
+      <div class="block sm:hidden text-right shrink-0">
         <div
-          id="live-clock"
-          class="text-2xl font-mono font-bold text-blue-600 tracking-wider"
+          id="live-clock-mobile"
+          class="text-base font-mono font-bold text-brand leading-none"
         >
           00.00.00
         </div>
-        <div id="live-date" class="text-xs text-slate-500 font-medium">
+        <div id="live-date-mobile" class="text-[10px] text-slate-500 mt-0.5">
+          ...
+        </div>
+      </div>
+
+      <!-- Jam & Tanggal Desktop -->
+      <div class="hidden sm:block text-right shrink-0">
+        <div
+          id="live-clock"
+          class="text-2xl font-mono font-bold text-brand tracking-wider leading-none"
+        >
+          00.00.00
+        </div>
+        <div id="live-date" class="text-xs text-slate-500 font-medium mt-1">
           Memuat tanggal...
         </div>
       </div>
@@ -112,6 +183,7 @@
 
     <!-- MAIN CONTENT CONTAINER -->
     <main
+      id="monitoring-section"
       class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 my-auto flex items-center justify-center"
     >
       <!-- KONDISI KETIKA TIDAK ADA ACARA YANG DIPUBLIKASIKAN -->
@@ -120,20 +192,19 @@
         class="w-full bg-white border border-slate-200/80 rounded-2xl p-8 sm:p-16 shadow-sm text-center flex flex-col items-center justify-center gap-3"
       >
         <div
-          class="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center text-2xl shadow-inner mb-2"
+          class="w-16 h-16 bg-brand/10 text-brand rounded-full flex items-center justify-center text-2xl mb-2"
         >
           <i class="fa-solid fa-calendar-xmark"></i>
         </div>
         <h2
-          class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight"
+          class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight"
         >
           Tidak ada info untuk sekarang
         </h2>
         <p
           class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto leading-relaxed"
         >
-          Belum ada kegiatan yang sedang dipublikasikan
-          saat ini. Silakan kunjungi halaman ini kembali nanti.
+          Belum ada kegiatan yang sedang dipublikasikan saat ini. Silakan kunjungi halaman ini kembali nanti.
         </p>
       </div>
 
@@ -148,11 +219,6 @@
           <div
             class="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-sm relative overflow-hidden transition-all"
           >
-            <h2
-              class="text-xs font-bold uppercase tracking-wider text-blue-600 mb-3 flex items-center gap-2"
-            >
-                
-            </h2>
             <div id="pub-event-box">
               <!-- Diisi dinamis via JS -->
             </div>
@@ -162,14 +228,14 @@
           <div
             class="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-sm relative overflow-hidden"
           >
-            <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-blue-600"></div>
+            <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-brand"></div>
             <h2
               class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2"
             >
               Estimasi Total Tamu Hadir
             </h2>
             <div
-              class="text-4xl sm:text-5xl md:text-6xl font-black text-slate-800 tracking-tight"
+              class="text-4xl sm:text-5xl md:text-6xl font-extrabold text-slate-900 tracking-tight"
               id="pub-total-guests"
             >
               0
@@ -177,16 +243,16 @@
           </div>
         </div>
 
-        <!-- RIGHT COLUMN: DATA TAMU TERBARU (Nama & Total Rombongan Saja) -->
+        <!-- RIGHT COLUMN: DATA TAMU TERBARU -->
         <div
           class="bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col h-[420px] sm:h-[480px] lg:h-[530px]"
         >
           <h2
-            class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-3 mb-4 flex items-center justify-between shrink-0"
+            class="text-sm font-bold text-slate-900 border-b border-slate-100 pb-3 mb-4 flex items-center justify-between shrink-0"
           >
             <span>Data Tamu Terbaru</span>
             <span
-              class="text-xs bg-blue-50 text-blue-600 px-2.5 py-0.5 rounded-full font-semibold"
+              class="text-xs bg-brand/10 text-brand px-2.5 py-0.5 rounded-full font-semibold"
               >Live Preview</span
             >
           </h2>
@@ -200,92 +266,150 @@
       </div>
     </main>
 
-    <!-- FOOTER DENGAN NUANSA BIRU & WAVE HALUS -->
-    <footer
-      class="relative bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 text-white mt-12 shadow-inner"
+    <!-- ========================================== -->
+    <!-- SECTION POP-UP INFO KHITANAN 2027 (5 DETIK) -->
+    <!-- ========================================== -->
+    <section
+      id="khitanan-2027-popup-section"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="khitanan-2027-popup-title"
+      class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-4 sm:p-6"
     >
-      <!-- Dekorasi Gelombang SVG yang Proporsional & Halus -->
       <div
-        class="absolute top-0 left-0 right-0 overflow-hidden leading-none -translate-y-[99%] pointer-events-none"
-      >
-        <svg
-          class="relative block w-full h-6 sm:h-10 text-blue-900"
-          viewBox="0 0 1200 120"
-          preserveAspectRatio="none"
-        >
-          <path
-            d="M0,32L60,42.7C120,53,240,75,360,80C480,85,600,75,720,64C840,53,960,43,1080,48C1140,53,1200,75,1260,85.3L1320,96L1320,120L1260,120C1200,120,1080,120,960,120C840,120,720,120,600,120C480,120,360,120,240,120C120,120,60,120,30,120L0,120Z"
-            fill="currentColor"
-          ></path>
-        </svg>
-      </div>
+        id="khitanan-2027-popup-backdrop"
+        class="fixed inset-0 bg-slate-950/55 backdrop-blur-xs"
+      ></div>
 
       <div
-        class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-8 grid grid-cols-1 md:grid-cols-2 gap-8 items-center"
+        id="khitanan-2027-popup-card"
+        class="relative z-10 w-full max-w-lg max-h-[90dvh] flex flex-col bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden"
       >
-        <div class="space-y-3">
-          <h3
-            id="pub-footer-title"
-            class="text-base sm:text-lg font-bold text-white tracking-wide"
+        <div class="relative w-full aspect-16/9 bg-slate-900 overflow-hidden shrink-0">
+          <img
+            src="hero tajug.png"
+            alt="Poster Khitanan Massal Tajug Gede 2027"
+            class="w-full h-full object-cover object-center"
+            onerror="this.onerror=null; this.src='LOGO YAYASAN_20240220_153932_0000.png';"
+          />
+          <button
+            id="btn-close-khitan-popup"
+            type="button"
+            aria-label="Tutup pop-up"
+            class="absolute top-3 right-3 w-9 h-9 rounded-full bg-slate-900/75 hover:bg-slate-900 text-white flex items-center justify-center transition cursor-pointer"
           >
-          Sekretariat Yayasan
-          </h3>
-          <p class="text-xs sm:text-sm text-blue-100/80 leading-relaxed">
-           Jl. Ponpes Mukasyafah Arifin Billah 663
-Karangsari – Weru – Cirebon 45154
-          </p>
-          <div class="pt-2">
-            <!-- Fitur Rahasia: Klik 3 kali pada teks copyright untuk membuka admin.html -->
-            <p
-              id="secret-admin-trigger"
-              class="text-[11px] text-blue-200/60 cursor-pointer select-none hover:text-blue-200 transition"
-              title="Sistem Monitoring Realtime"
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+
+        <div class="p-5 sm:p-6 space-y-4 overflow-y-auto">
+          <div>
+            <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-brand bg-brand/10 px-3 py-1 rounded-full">
+              Agenda Utama 2027
+            </span>
+            <h3
+              id="khitanan-2027-popup-title"
+              class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2 leading-snug"
             >
-              &copy; 2026 Yayasan Pendidikan Arifin Billah. Seluruh Hak Cipta
-              Dilindungi.
-            </p>
+              Khitanan Massal &amp; Arak-Arakan Tajug Gede 2027
+            </h3>
+          </div>
+
+          <div class="space-y-2 text-xs sm:text-sm text-slate-600">
+            <div class="flex items-center gap-2.5">
+              <i class="fa-regular fa-calendar-check text-brand w-4 text-center shrink-0"></i>
+              <span>Selasa, 05 Januari 2027 · 07.07 WIB</span>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <i class="fa-solid fa-location-dot text-brand w-4 text-center mt-0.5 shrink-0"></i>
+              <span>Ponpes Mukasyafah Arifin Billah, Karangsari, Weru, Cirebon</span>
+            </div>
+          </div>
+
+          <div class="pt-2 flex flex-col sm:flex-row items-center gap-2.5">
+            <button
+              id="btn-lihat-selengkapnya-khitan"
+              type="button"
+              class="btn-interactive w-full sm:flex-1 py-3 px-5 rounded-xl bg-brand hover:bg-brand-dark text-white font-bold text-sm shadow-sm transition cursor-pointer"
+            >
+              Lihat Selengkapnya
+            </button>
+            <button
+              id="btn-tutup-khitan-popup"
+              type="button"
+              class="btn-interactive w-full sm:w-auto py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition cursor-pointer"
+            >
+              Tutup
+            </button>
           </div>
         </div>
-        <div
-          class="w-full h-44 sm:h-48 rounded-xl overflow-hidden shadow-lg border border-blue-700/50 bg-blue-950"
-        >
-          <iframe
-            id="pub-map-iframe"
-            width="100%"
-            height="100%"
-            style="border: 0"
-            allowfullscreen=""
-            loading="lazy"
-            src=""
-          ></iframe>
-        </div>
       </div>
-    </footer>
+    </section>
+
+    <!-- SLOT FOOTER TERPISAH (footer.html) -->
+    <div id="global-footer"></div>
 
     <!-- JAVASCRIPT LOGIC -->
     <script>
       const API_URL =
         "https://script.google.com/macros/s/AKfycbxB8gI_N_mK502Q-3BJZ5p6HPXx5QXmzinMZ8sduHWMxXkK-nNpgOANrZtLjsrYgwY/exec";
+      const FOOTER_FILE = "footer.html";
+      const KHITAN_DETAIL_URL = "infokhitanan2027.html";
 
       // Koordinat spesifik Karangsari, Weru, Cirebon
       const MAP_COORDS =
         "7FCJ+JVJ, Karangsari, Kec. Weru, Kabupaten Cirebon, Jawa Barat 45154";
-      document.getElementById("pub-map-iframe").src =
-        `https://maps.google.com/maps?q=${encodeURIComponent(MAP_COORDS)}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
 
-      // Fitur Rahasia: Klik 3 kali pada teks copyright untuk membuka admin.html
-      let clickCount = 0;
-      const triggerEl = document.getElementById("secret-admin-trigger");
-      if (triggerEl) {
-        triggerEl.addEventListener("click", () => {
-          clickCount++;
-          if (clickCount >= 3) {
-            window.location.href = "admin.html";
-          }
-          setTimeout(() => {
-            clickCount = 0;
-          }, 1000);
-        });
+      function bindFooterEvents() {
+        const mapIframe = document.getElementById("pub-map-iframe");
+        if (mapIframe && !mapIframe.dataset.bound) {
+          mapIframe.dataset.bound = "1";
+          mapIframe.src =
+            `https://maps.google.com/maps?q=${encodeURIComponent(MAP_COORDS)}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
+        }
+
+        let clickCount = 0;
+        const triggerEl = document.getElementById("secret-admin-trigger");
+        if (triggerEl && !triggerEl.dataset.bound) {
+          triggerEl.dataset.bound = "1";
+          triggerEl.addEventListener("click", () => {
+            clickCount++;
+            if (clickCount >= 3) {
+              window.location.href = "admin.html";
+            }
+            setTimeout(() => {
+              clickCount = 0;
+            }, 1000);
+          });
+        }
+      }
+
+      async function loadFooter() {
+        const target = document.getElementById("global-footer");
+        if (!target) return;
+        try {
+          const res = await fetch(FOOTER_FILE, { cache: "no-store" });
+          if (!res.ok) throw new Error("Footer not found");
+          target.innerHTML = await res.text();
+        } catch (e) {
+          target.innerHTML = `
+            <footer class="relative bg-slate-900 text-white pt-12 pb-8 mt-12">
+              <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-8 items-start mb-10 pb-10 border-b border-slate-800">
+                <div class="space-y-4">
+                  <h3 id="pub-footer-title" class="text-xl sm:text-2xl font-extrabold text-white mt-1 uppercase">SEKRETARIAT YAYASAN PENDIDIKAN ARIFIN BILLAH</h3>
+                  <p class="text-sm text-slate-400 mt-2">Ponpes Mukasyafah Arifin Billah, Desa Karangsari, Kecamatan Weru, Kabupaten Cirebon, Jawa Barat.</p>
+                </div>
+                <div class="w-full h-52 rounded-xl overflow-hidden border border-slate-800 bg-slate-800">
+                  <iframe id="pub-map-iframe" class="w-full h-full border-0" loading="lazy"></iframe>
+                </div>
+              </div>
+              <div class="text-center text-xs text-slate-500 font-medium">
+                <p id="secret-admin-trigger" class="cursor-pointer select-none">&copy; 2026 Yayasan Pendidikan Arifin Billah.</p>
+              </div>
+            </footer>
+          `;
+        }
+        bindFooterEvents();
       }
 
       // Live Clock & Date Function
@@ -322,15 +446,64 @@ Karangsari – Weru – Cirebon 45154
       setInterval(updateClock, 1000);
       updateClock();
 
+      // Pop-up Khitanan 2027 (muncul otomatis setelah 5 detik)
+      const khitanPopup = document.getElementById("khitanan-2027-popup-section");
+      let popupHideTimer = null;
+
+      function openKhitanPopup() {
+        if (!khitanPopup) return;
+        clearTimeout(popupHideTimer);
+        khitanPopup.classList.remove("is-leaving");
+        khitanPopup.classList.add("is-open");
+        document.body.style.overflow = "hidden";
+      }
+
+      function closeKhitanPopup(callback) {
+        if (!khitanPopup) return;
+        khitanPopup.classList.remove("is-open");
+        khitanPopup.classList.add("is-leaving");
+        document.body.style.overflow = "";
+        popupHideTimer = setTimeout(() => {
+          khitanPopup.classList.remove("is-leaving");
+          if (typeof callback === "function") callback();
+        }, 380);
+      }
+
+      document.addEventListener("click", (e) => {
+        if (
+          e.target.id === "khitanan-2027-popup-backdrop" ||
+          e.target.closest("#btn-close-khitan-popup") ||
+          e.target.closest("#btn-tutup-khitan-popup")
+        ) {
+          closeKhitanPopup();
+          return;
+        }
+        if (e.target.closest("#btn-lihat-selengkapnya-khitan")) {
+          closeKhitanPopup(() => {
+            window.location.href = KHITAN_DETAIL_URL;
+          });
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && khitanPopup && khitanPopup.classList.contains("is-open")) {
+          closeKhitanPopup();
+        }
+      });
+
       // Load data instan saat halaman dibuka, lalu auto-refresh otomatis tiap 5 detik
       window.addEventListener("DOMContentLoaded", () => {
+        loadFooter();
         fetchPublicData();
-        setInterval(fetchPublicData, 5000); // Diatur refresh setiap 5 detik
+        setInterval(fetchPublicData, 5000);
+
+        setTimeout(() => {
+          openKhitanPopup();
+        }, 5000);
       });
 
       async function fetchPublicData() {
         try {
-          // Menggunakan action 'getAdminData' agar mengambil data lengkap sama seperti admin.html
           const response = await fetch(API_URL, {
             method: "POST",
             body: JSON.stringify({ action: "getAdminData" }),
@@ -342,20 +515,15 @@ Karangsari – Weru – Cirebon 45154
           if (data.settings && data.settings.foundationName) {
             document.getElementById("pub-foundation-name").innerText =
               data.settings.foundationName.toUpperCase();
-            document.getElementById("pub-footer-title").innerText =
-              "Lokasi & Sekretariat " + data.settings.foundationName;
           }
 
           if (data.settings && data.settings.logoUrl) {
             const logoContainer = document.getElementById("pub-logo-container");
-            logoContainer.innerHTML = `<img src="${data.settings.logoUrl}" alt="Logo Yayasan" class="w-full h-full object-contain">`;
+            logoContainer.innerHTML = `<img src="${data.settings.logoUrl}" alt="Logo Yayasan" class="w-full h-full object-contain rounded-full">`;
           }
 
-          const noEventContainer =
-            document.getElementById("no-event-container");
-          const activeEventContainer = document.getElementById(
-            "active-event-container",
-          );
+          const noEventContainer = document.getElementById("no-event-container");
+          const activeEventContainer = document.getElementById("active-event-container");
           const eventBox = document.getElementById("pub-event-box");
           const totalGuestsEl = document.getElementById("pub-total-guests");
           const recentContainer = document.getElementById("pub-recent-guests");
@@ -373,7 +541,6 @@ Karangsari – Weru – Cirebon 45154
             noEventContainer.classList.add("hidden");
             activeEventContainer.classList.remove("hidden");
 
-            // Format tanggal acara: Hari, Tanggal-Bulan-Tahun
             let formattedEventDate = "";
             if (activeEvent.date) {
               const parsedDate = new Date(activeEvent.date);
@@ -401,10 +568,7 @@ Karangsari – Weru – Cirebon 45154
             </div>
           `;
 
-            // Ambil daftar tamu dari data.guests
-            let guestList = Array.isArray(data.guests) ? data.guests : [];
-
-            // Hitung total keseluruhan tamu secara otomatis dari seluruh data tamu
+            const guestList = Array.isArray(data.guests) ? data.guests : [];
             const totalKeseluruhan = guestList.reduce(
               (acc, cur) =>
                 acc +
@@ -414,7 +578,6 @@ Karangsari – Weru – Cirebon 45154
             totalGuestsEl.innerText = totalKeseluruhan;
 
             if (guestList.length > 0) {
-              // Ambil maksimal 6 data terakhir dan balik urutannya agar data yang paling baru ada di atas
               const latestGuests = guestList.slice(-6).reverse();
 
               recentContainer.innerHTML = latestGuests
@@ -436,7 +599,7 @@ Karangsari – Weru – Cirebon 45154
                   <div class="overflow-hidden">
                     <div class="font-bold text-slate-800 truncate text-sm sm:text-base">${namaTamu}</div>
                   </div>
-                  <div class="bg-blue-100 text-blue-700 px-3 py-1 rounded-lg text-xs sm:text-sm font-bold shrink-0">
+                  <div class="bg-brand/10 text-brand px-3 py-1 rounded-lg text-xs sm:text-sm font-bold shrink-0">
                     ${jumlahTamu} Orang
                   </div>
                 </div>

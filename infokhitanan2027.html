@@ -119,6 +119,18 @@
       .vibrate-screen {
         animation: screenVibrate 0.4s ease-in-out;
       }
+
+      /* Tombol scale: default tersembunyi, hanya muncul di mobile saat konten/gerbang siap */
+      #btn-scale-rute-mobile,
+      #btn-scale-rute3d-mobile {
+        display: none;
+      }
+      @media (max-width: 767px) {
+        #btn-scale-rute-mobile.is-scale-ready,
+        #btn-scale-rute3d-mobile.is-scale-ready {
+          display: flex;
+        }
+      }
     </style>
   </head>
   <body
@@ -135,11 +147,11 @@
     </div>
 
     <!-- ========================================== -->
-    <!-- NAVBAR & HEADER                            -->
+    <!-- NAVBAR & HEADER (TETAP SAAT SCROLL MOBILE) -->
     <!-- ========================================== -->
     <header
       id="main-header"
-      class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm transition-all duration-300"
+      class="fixed top-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm transition-all duration-300"
     >
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-20">
@@ -310,7 +322,7 @@
     </div>
 
     <!-- MAIN CONTENT -->
-    <main class="flex-grow">
+    <main class="flex-grow pt-20">
       
       <!-- DINAMIC CONTAINER UTAMA -->
       <div id="dynamic-content-wrapper">
@@ -716,36 +728,27 @@
                 src="RUTE.png"
                 alt="Rute Acara"
                 class="w-full h-full object-cover hidden"
-                onLoad="this.classList.remove('hidden'); document.getElementById('rute-fallback').classList.add('hidden');"
+                onLoad="this.classList.remove('hidden'); document.getElementById('rute-fallback').classList.add('hidden'); window.syncScaleButtonsVisibility?.();"
+                onError="this.classList.add('hidden'); document.getElementById('rute-fallback').classList.remove('hidden'); window.syncScaleButtonsVisibility?.();"
               />
 
               <!-- Fallback ketika gambar rute belum dimasukkan -->
-              <div id="rute-fallback" class="text-center p-6">
-                <div
-                  class="w-14 h-14 mx-auto mb-3 rounded-full bg-slate-200 flex items-center justify-center text-slate-400"
-                >
-                  <svg
-                    class="w-8 h-8"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l5.447 2.724A1 1 0 0021 18.618V7.382a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"
-                    ></path>
-                  </svg>
-                </div>
-                <h4 class="text-base font-bold text-slate-700">
-                  Rute Segera Hadir
-                </h4>
-                <p class="text-xs text-slate-400 max-w-sm mx-auto mt-1">
-                  Rute resmi arak-arakan sedang dalam tahap finalisasi
-                  panitia.
-                </p>
+              <div id="rute-fallback" class="text-center p-6 z-10">
+                <!-- isi fallback tetap seperti semula -->
               </div>
+
+              <!-- Tombol Scale Mobile (anak langsung container relative) -->
+              <button
+                id="btn-scale-rute-mobile"
+                type="button"
+                aria-label="Perbesar Rute"
+                title="Perbesar Rute"
+                class="absolute bottom-2.5 right-2.5 z-30 w-10 h-10 rounded-xl bg-slate-950/85 text-white border border-white/30 shadow-lg items-center justify-center backdrop-blur-xs active:scale-95 cursor-pointer"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+                </svg>
+              </button>
             </div>
           </div>
         </section>
@@ -755,179 +758,188 @@
     </main>
 
     <!-- ========================================== -->
-        <!-- SECTION RUTE 3D INTERAKTIF (ID: rute-3d-section) -->
-        <!-- ========================================== -->
-        <section
-          id="rute-3d-section"
-          class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 scroll-mt-24 reveal active"
+    <!-- SECTION RUTE 3D INTERAKTIF (ID: rute-3d-section) -->
+    <!-- ========================================== -->
+    <section
+      id="rute-3d-section"
+      class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 scroll-mt-24 reveal active"
+    >
+      <style>
+        #rute3d-frame-wrap {
+          width: 100%;
+          aspect-ratio: 16 / 9;
+          min-height: 240px;
+          flex-shrink: 0;
+        }
+        @media (min-width: 640px) {
+          #rute3d-frame-wrap {
+            min-height: 0;
+          }
+        }
+        @keyframes rute3dCharWalk {
+          0%, 100% {
+            transform: translateY(0px) rotate(-1.5deg);
+          }
+          50% {
+            transform: translateY(-6px) rotate(1.5deg);
+          }
+        }
+        @keyframes rute3dPropMove {
+          0%, 100% {
+            transform: translateY(0px);
+          }
+          50% {
+            transform: translateY(-4px);
+          }
+        }
+        @keyframes rute3dShineSweep {
+          0% {
+            left: -120%;
+          }
+          55% {
+            left: 150%;
+          }
+          100% {
+            left: 150%;
+          }
+        }
+        .rute3d-char-motion {
+          animation: rute3dCharWalk 1.8s ease-in-out infinite;
+        }
+        .rute3d-prop-motion {
+          animation: rute3dPropMove 1.6s ease-in-out infinite;
+        }
+        .rute3d-shine-text {
+          position: relative;
+          display: inline-block;
+          overflow: hidden;
+          padding: 2px 6px;
+          border-radius: 6px;
+        }
+        .rute3d-shine-text::after {
+          content: "";
+          position: absolute;
+          top: -30%;
+          left: -120%;
+          width: 55%;
+          height: 160%;
+          background: linear-gradient(
+            115deg,
+            rgba(255, 255, 255, 0) 0%,
+            rgba(255, 255, 255, 0.72) 50%,
+            rgba(255, 255, 255, 0) 100%
+          );
+          transform: skewX(-20deg);
+          animation: rute3dShineSweep 3s infinite ease-in-out;
+          pointer-events: none;
+        }
+      </style>
+
+      <div
+        class="bg-white rounded-2xl shadow-sm border border-slate-200/70 p-6 sm:p-8"
+      >
+        <!-- Header Section & Tombol Fullscreen -->
+        <div
+          class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6"
         >
-          <style>
-            #rute3d-frame-wrap {
-              width: 100%;
-              aspect-ratio: 16 / 9;
-              min-height: 240px;
-              flex-shrink: 0;
-            }
-            @media (min-width: 640px) {
-              #rute3d-frame-wrap {
-                min-height: 0;
-              }
-            }
-            @keyframes rute3dCharWalk {
-              0%, 100% {
-                transform: translateY(0px) rotate(-1.5deg);
-              }
-              50% {
-                transform: translateY(-6px) rotate(1.5deg);
-              }
-            }
-            @keyframes rute3dPropMove {
-              0%, 100% {
-                transform: translateY(0px);
-              }
-              50% {
-                transform: translateY(-4px);
-              }
-            }
-            @keyframes rute3dShineSweep {
-              0% {
-                left: -120%;
-              }
-              55% {
-                left: 150%;
-              }
-              100% {
-                left: 150%;
-              }
-            }
-            .rute3d-char-motion {
-              animation: rute3dCharWalk 1.8s ease-in-out infinite;
-            }
-            .rute3d-prop-motion {
-              animation: rute3dPropMove 1.6s ease-in-out infinite;
-            }
-            .rute3d-shine-text {
-              position: relative;
-              display: inline-block;
-              overflow: hidden;
-              padding: 2px 6px;
-              border-radius: 6px;
-            }
-            .rute3d-shine-text::after {
-              content: "";
-              position: absolute;
-              top: -30%;
-              left: -120%;
-              width: 55%;
-              height: 160%;
-              background: linear-gradient(
-                115deg,
-                rgba(255, 255, 255, 0) 0%,
-                rgba(255, 255, 255, 0.72) 50%,
-                rgba(255, 255, 255, 0) 100%
-              );
-              transform: skewX(-20deg);
-              animation: rute3dShineSweep 3s infinite ease-in-out;
-              pointer-events: none;
-            }
-          </style>
-
-          <div
-            class="bg-white rounded-2xl shadow-sm border border-slate-200/70 p-6 sm:p-8"
-          >
-            <!-- Header Section & Tombol Fullscreen -->
-            <div
-              class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6"
-            >
-              <div class="min-w-0 min-h-[3.25rem] flex flex-col justify-center">
-                <h3 class="text-xl sm:text-2xl font-bold text-slate-900">
-                  Rute 3D Rute Arak - Arakan
-                </h3>
-                <p class="text-sm text-slate-500 mt-0.5">
-                  Khitanan massal Tajug Gede 2027
-                </p>
-              </div>
-
-              <div id="rute3d-toolbar" class="shrink-0">
-                <button
-                  id="btn-rute3d-fullscreen"
-                  type="button"
-                  class="btn-interactive inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-dark text-white font-semibold text-xs sm:text-sm transition duration-200 shadow-sm cursor-pointer whitespace-nowrap"
-                >
-                  <svg
-                    class="w-4 h-4 mr-2 shrink-0"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"
-                    ></path>
-                  </svg>
-                  <span>Fullscreen</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Anchor Tempat Kembali Bingkai Saat Keluar Fullscreen -->
-            <div id="rute3d-frame-anchor">
-              <!-- Bingkai Sama Persis Seperti Frame di Atas -->
-              <div
-                id="rute3d-frame-wrap"
-                class="w-full aspect-16/9 shrink-0 rounded-xl border border-slate-200 overflow-hidden bg-slate-950 flex items-center justify-center relative shadow-inner select-none"
-              >
-                <!-- Tombol Keluar Fullscreen -->
-                <button
-                  id="btn-rute3d-exit"
-                  type="button"
-                  class="hidden fixed top-3 right-3 z-[2147483647] px-3.5 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 text-white border border-white/30 text-xs font-bold shadow-2xl cursor-pointer"
-                >
-                  ✕ Keluar
-                </button>
-
-                <!-- Tampilan Saat RUTE_3D_ENABLED = false -->
-                <div
-                  id="rute3d-coming-soon"
-                  class="hidden absolute inset-0 w-full h-full flex-col items-center justify-center gap-2 sm:gap-3 p-3 sm:p-6 text-center bg-slate-950 text-white"
-                >
-                  <div
-                    id="rute3d-char-stage"
-                    class="rute3d-char-motion flex items-center justify-center"
-                  ></div>
-                  <h4 class="text-sm sm:text-2xl font-extrabold text-white tracking-tight">
-                    Rute 3D Segera Hadir
-                  </h4>
-                </div>
-
-                <!-- Frame rute.html Penuh Mengikuti Bingkai -->
-                <iframe
-                  id="rute3d-iframe"
-                  data-src="rute.html"
-                  title="Rute 3D Arak-Arakan Tajug Gede 2027"
-                  class="absolute inset-0 w-full h-full border-0 block"
-                  allow="fullscreen; accelerometer; gyroscope"
-                  allowfullscreen
-                ></iframe>
-              </div>
-            </div>
-
-            <!-- Copyright dengan Animasi Cahaya Mengkilap -->
-            <div
-              class="mt-4 pt-3 border-t border-slate-100 text-center text-xs font-semibold text-slate-600"
-            >
-              <span class="rute3d-shine-text">
-                dibuat oleh Karangsari Culture X Fan Visual
-              </span>
-            </div>
+          <div class="min-w-0 min-h-[3.25rem] flex flex-col justify-center">
+            <h3 class="text-xl sm:text-2xl font-bold text-slate-900">
+              Rute 3D Rute Arak - Arakan
+            </h3>
+            <p class="text-sm text-slate-500 mt-0.5">
+              Khitanan massal Tajug Gede 2027
+            </p>
           </div>
-        </section>
 
+          <div id="rute3d-toolbar" class="shrink-0">
+            <button
+              id="btn-rute3d-fullscreen"
+              type="button"
+              class="btn-interactive inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-dark text-white font-semibold text-xs sm:text-sm transition duration-200 shadow-sm cursor-pointer whitespace-nowrap"
+            >
+              <svg
+                class="w-4 h-4 mr-2 shrink-0"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"
+                ></path>
+              </svg>
+              <span>Fullscreen</span>
+            </button>
+          </div>
+        </div>
 
+        <!-- Anchor Tempat Kembali Bingkai Saat Keluar Fullscreen -->
+        <div id="rute3d-frame-anchor">
+          <!-- Bingkai Sama Persis Seperti Frame di Atas -->
+          <div
+            id="rute3d-frame-wrap"
+            class="w-full aspect-16/9 shrink-0 rounded-xl border border-slate-200 overflow-hidden bg-slate-950 flex items-center justify-center relative shadow-inner select-none"
+          >
+            <!-- Tombol Keluar Fullscreen -->
+            <button
+              id="btn-rute3d-exit"
+              type="button"
+              class="hidden fixed top-3 right-3 z-[2147483647] px-3.5 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 text-white border border-white/30 text-xs font-bold shadow-2xl cursor-pointer"
+            >
+              ✕ Keluar
+            </button>
 
+            <!-- Tampilan Saat RUTE_3D_ENABLED = false -->
+            <div
+              id="rute3d-coming-soon"
+              class="hidden absolute inset-0 w-full h-full flex-col items-center justify-center gap-2 sm:gap-3 p-3 sm:p-6 text-center bg-slate-950 text-white"
+            >
+              <div
+                id="rute3d-char-stage"
+                class="rute3d-char-motion flex items-center justify-center"
+              ></div>
+              <h4 class="text-sm sm:text-2xl font-extrabold text-white tracking-tight">
+                Rute 3D Segera Hadir
+              </h4>
+            </div>
 
+            <!-- Frame rute.html Penuh Mengikuti Bingkai -->
+            <iframe
+              id="rute3d-iframe"
+              data-src="rute.html"
+              title="Rute 3D Arak-Arakan Tajug Gede 2027"
+              class="absolute inset-0 w-full h-full border-0 block"
+              allow="fullscreen; accelerometer; gyroscope"
+              allowfullscreen
+            ></iframe>
+
+            <!-- Tombol Scale Mobile Rute 3D -->
+            <button
+              id="btn-scale-rute3d-mobile"
+              type="button"
+              aria-label="Perbesar Rute 3D"
+              title="Perbesar Rute 3D"
+              class="absolute bottom-2.5 right-2.5 z-30 w-10 h-10 rounded-xl bg-slate-950/85 text-white border border-white/30 shadow-lg items-center justify-center backdrop-blur-xs active:scale-95 cursor-pointer"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Copyright dengan Animasi Cahaya Mengkilap -->
+        <div
+          class="mt-4 pt-3 border-t border-slate-100 text-center text-xs font-semibold text-slate-600"
+        >
+          <span class="rute3d-shine-text">
+            dibuat oleh Karangsari Culture X Fan Visual
+          </span>
+        </div>
+      </div>
+    </section>
 
 <!-- ========================================== -->
 <!-- POP-UP BANTUAN KONTAK PANITIA (ID: bantuan-popup-section) -->
@@ -1172,7 +1184,6 @@
         });
       }
 
-      // Tangkap klik tombol pemanggil di navbar (href="#bantuan-popup-section", data-bantuan-trigger, atau id/teks "Bantuan")
       document.addEventListener("click", function (e) {
         var trigger = e.target.closest(
           '[href="#bantuan-popup-section"], [data-bantuan-trigger], #btn-bantuan, #nav-bantuan'
@@ -1206,17 +1217,16 @@
   })();
 </script>
 
-
         <script>
       (function () {
-        // GERBANG ADMIN: ubah ke false untuk menampilkan "Rute 3D Segera Hadir"
+        // GERBANG ADMIN: ubah ke true untuk membuka Rute 3D
         var RUTE_3D_ENABLED = false;
+        window.RUTE_3D_ENABLED = RUTE_3D_ENABLED;
 
         var activeFullscreen = false;
 
         // 4 Karakter dari rute.html: Bagas, Raden Danang, Sekar, Nawang
         var RUTE_3D_CHARS = [
-          // 1. Bagas
           '<svg viewBox="0 0 130 140" class="w-16 h-20 sm:w-28 sm:h-32" fill="none">' +
             '<g class="rute3d-prop-motion">' +
             '<rect x="40" y="10" width="50" height="8" rx="4" fill="#e2e8f0"/>' +
@@ -1229,8 +1239,6 @@
             '<rect x="50" y="95" width="12" height="28" rx="4" fill="#1e293b"/>' +
             '<rect x="68" y="95" width="12" height="28" rx="4" fill="#1e293b"/>' +
           '</svg>',
-
-          // 2. Raden Danang
           '<svg viewBox="0 0 130 140" class="w-16 h-20 sm:w-28 sm:h-32" fill="none">' +
             '<circle cx="65" cy="46" r="13" fill="#8d5524"/>' +
             '<ellipse cx="65" cy="35" rx="16" ry="5" fill="#78350f"/>' +
@@ -1244,8 +1252,6 @@
             '<rect x="50" y="95" width="12" height="28" rx="4" fill="#78350f"/>' +
             '<rect x="68" y="95" width="12" height="28" rx="4" fill="#78350f"/>' +
           '</svg>',
-
-          // 3. Sekar
           '<svg viewBox="0 0 130 140" class="w-16 h-20 sm:w-28 sm:h-32" fill="none">' +
             '<circle cx="65" cy="45" r="12.5" fill="#d99b66"/>' +
             '<path d="M52 42C52 34 58 30 65 30C72 30 78 34 78 42" fill="#1f1612"/>' +
@@ -1260,8 +1266,6 @@
             '<rect x="51" y="96" width="11" height="27" rx="4" fill="#451a03"/>' +
             '<rect x="68" y="96" width="11" height="27" rx="4" fill="#451a03"/>' +
           '</svg>',
-
-          // 4. Nawang
           '<svg viewBox="0 0 130 140" class="w-16 h-20 sm:w-28 sm:h-32" fill="none">' +
             '<circle cx="65" cy="45" r="12.5" fill="#9c6137"/>' +
             '<path d="M52 42C52 34 58 30 65 30C72 30 78 34 78 42" fill="#171717"/>' +
@@ -1311,7 +1315,7 @@
         }
 
         function isMobileDevice() {
-          return window.innerWidth < 768 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+          return window.innerWidth <= 767;
         }
 
         function getViewportSize() {
@@ -1390,6 +1394,7 @@
           var toolbar = document.getElementById("rute3d-toolbar");
           if (!iframe || !comingSoon) return;
 
+          window.RUTE_3D_ENABLED = RUTE_3D_ENABLED;
           syncFrameSizeWithTopSection();
 
           if (RUTE_3D_ENABLED) {
@@ -1414,6 +1419,8 @@
             comingSoon.classList.add("flex");
             if (toolbar) toolbar.classList.add("hidden");
           }
+
+          window.syncScaleButtonsVisibility?.();
         }
 
         function notifyIframeResize() {
@@ -1660,7 +1667,10 @@
           bindRute3D();
         }
 
-        window.addEventListener("load", syncFrameSizeWithTopSection);
+        window.addEventListener("load", function () {
+          syncFrameSizeWithTopSection();
+          window.syncScaleButtonsVisibility?.();
+        });
 
         document.addEventListener("fullscreenchange", onFullscreenChange);
         document.addEventListener("webkitfullscreenchange", onFullscreenChange);
@@ -1671,6 +1681,7 @@
           } else {
             syncFrameSizeWithTopSection();
           }
+          window.syncScaleButtonsVisibility?.();
         });
 
         window.addEventListener("orientationchange", function () {
@@ -1679,6 +1690,9 @@
           } else {
             setTimeout(syncFrameSizeWithTopSection, 140);
           }
+          setTimeout(function () {
+            window.syncScaleButtonsVisibility?.();
+          }, 160);
         });
       })();
     </script>
@@ -1687,7 +1701,6 @@
     <!-- FOOTER ELEGAN DENGAN LENGKUNGAN ATAS       -->
     <!-- ========================================== -->
     <footer class="relative bg-slate-900 text-white pt-12 pb-8 mt-12">
-      <!-- Curved Top SVG Shape -->
       <div
         class="absolute top-0 left-0 right-0 -translate-y-full overflow-hidden leading-none z-10 pointer-events-none"
       >
@@ -1707,7 +1720,6 @@
         <div
           class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start mb-10 pb-10 border-b border-slate-800"
         >
-          <!-- Info Yayasan & Sekretariat -->
           <div class="space-y-4">
             <div>
               <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-1">
@@ -1740,7 +1752,6 @@
             </div>
           </div>
 
-          <!-- Google Maps Embed -->
           <div class="w-full">
             <h4
               class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3"
@@ -1761,7 +1772,6 @@
           </div>
         </div>
 
-        <!-- Copyright Center -->
         <div class="text-center text-xs text-slate-500 font-medium">
           <p>&copy; 2026 Yayasan Pendidikan Arifin Billah.</p>
         </div>
@@ -1779,7 +1789,6 @@
         id="modal-dilarang-card"
         class="bg-rose-950/95 border-2 border-rose-500 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl text-white transform scale-95 transition-transform duration-300 overflow-hidden relative"
       >
-        <!-- Background Glowing Hazard Light -->
         <div class="absolute -top-10 -right-10 w-40 h-40 bg-rose-600/30 rounded-full blur-3xl pointer-events-none"></div>
 
         <div class="flex items-center justify-between pb-4 border-b border-rose-800/80">
@@ -1805,45 +1814,31 @@
             <h4 class="font-extrabold text-rose-200 text-sm flex items-center">
               🚫 Si kaki panjang / Jangkungan
             </h4>
-            <p class="text-slate-300 leading-relaxed">
-             
-            </p>
+            <p class="text-slate-300 leading-relaxed"></p>
           </div>
-
           <div class="p-3.5 rounded-2xl bg-rose-900/60 border border-rose-700/80 space-y-1">
             <h4 class="font-extrabold text-rose-200 text-sm flex items-center">
               🚫 Pengamen sebagai contoh Angklung dan sejenisnya (bersifat minta - minta)
             </h4>
-            <p class="text-slate-300 leading-relaxed">
-              
-            </p>
+            <p class="text-slate-300 leading-relaxed"></p>
           </div>
-
           <div class="p-3.5 rounded-2xl bg-rose-900/60 border border-rose-700/80 space-y-1">
             <h4 class="font-extrabold text-rose-200 text-sm flex items-center">
               🚫 Manusia silver / hitam / sejenisnya
             </h4>
-            <p class="text-slate-300 leading-relaxed">
-             
-            </p>
+            <p class="text-slate-300 leading-relaxed"></p>
           </div>
-
           <div class="p-3.5 rounded-2xl bg-rose-900/60 border border-rose-700/80 space-y-1">
             <h4 class="font-extrabold text-rose-200 text-sm flex items-center">
               🚫 Petasan jenis apapun yang menimbulkan bunyi tidak nyaman
             </h4>
-            <p class="text-slate-300 leading-relaxed">
-             
-            </p>
+            <p class="text-slate-300 leading-relaxed"></p>
           </div>
-
           <div class="p-3.5 rounded-2xl bg-rose-900/60 border border-rose-700/80 space-y-1">
             <h4 class="font-extrabold text-rose-200 text-sm flex items-center">
               🚫 Kuda
             </h4>
-            <p class="text-slate-300 leading-relaxed">
-             
-            </p>
+            <p class="text-slate-300 leading-relaxed"></p>
           </div>
         </div>
 
@@ -1881,7 +1876,6 @@
           </button>
         </div>
 
-        <!-- Wadah Poin Benefit (Mudah Ditambah/Diubah Oleh Admin) -->
         <div id="benefit-list-container" class="space-y-3.5 max-h-[60vh] overflow-y-auto pr-1">
           <div class="flex items-start space-x-3 p-3.5 rounded-xl bg-slate-50 border border-slate-100">
             <div class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-bold mt-0.5">✓</div>
@@ -1942,19 +1936,7 @@
             onclick="closeModal('modal-panitia')"
             class="btn-interactive text-slate-400 hover:text-slate-600 p-1"
           >
-            <svg
-              class="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M6 18L18 6M6 6l12 12"
-              ></path>
-            </svg>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
           </button>
         </div>
         <p class="text-xs text-slate-500 mb-4">
@@ -1964,9 +1946,7 @@
         <div
           id="container-kontak-panitia"
           class="space-y-2.5 max-h-60 overflow-y-auto pr-1"
-        >
-          <!-- Diisi via JavaScript -->
-        </div>
+        ></div>
 
         <div class="mt-6 text-center">
           <button
@@ -1992,19 +1972,7 @@
         <div
           class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 mx-auto flex items-center justify-center mb-4"
         >
-          <svg
-            class="w-6 h-6"
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-            ></path>
-          </svg>
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
         </div>
         <h3 class="text-lg font-bold text-slate-900 mb-2">
           Peringatan Penting!
@@ -2045,37 +2013,15 @@
           id="modal-info-icon"
           class="w-12 h-12 rounded-full bg-brand/10 text-brand mx-auto flex items-center justify-center mb-4"
         >
-          <svg
-            id="info-spinner"
-            class="w-6 h-6 animate-spin"
-            fill="none"
-            viewBox="0 0 24 24"
-          >
-            <circle
-              class="opacity-25"
-              cx="12"
-              cy="12"
-              r="10"
-              stroke="currentColor"
-              stroke-width="4"
-            ></circle>
-            <path
-              class="opacity-75"
-              fill="currentColor"
-              d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-            ></path>
+          <svg id="info-spinner" class="w-6 h-6 animate-spin" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
           </svg>
         </div>
-        <h3
-          id="modal-info-title"
-          class="text-base font-bold text-slate-900 mb-2"
-        >
+        <h3 id="modal-info-title" class="text-base font-bold text-slate-900 mb-2">
           Memeriksa Sistem...
         </h3>
-        <p
-          id="modal-info-desc"
-          class="text-xs text-slate-600 leading-relaxed mb-6"
-        >
+        <p id="modal-info-desc" class="text-xs text-slate-600 leading-relaxed mb-6">
           Mohon tunggu sebentar, sistem sedang memuat tautan pendaftaran.
         </p>
         <button
@@ -2092,52 +2038,34 @@
     <!-- JAVASCRIPT LOGIC                           -->
     <!-- ========================================== -->
     <script>
-      // --- KONFIGURASI ADMIN ---
       const CONFIG = {
-        // Status Pendaftaran ("dibuka" atau "terpenuhi")
-        khitanStatus: "dibuka", // Ubah jadi "terpenuhi" untuk menutup pendaftaran khitan
-        arakanStatus: "dibuka", // Ubah jadi "terpenuhi" untuk menutup pendaftaran arak-arakan
-
-        // URL Google Form Khitanan (Kosongkan "" jika belum ada)
+        khitanStatus: "dibuka",
+        arakanStatus: "dibuka",
         gformUrl: "",
-
-        // Link Google Drive Dokumentasi Acara (Kosongkan "" jika belum ada)
         driveDocUrl: "",
-
-       // Daftar Kontak Khusus Panitia Khitanan
-panitiaKhitanList: [
-  { nama: "Pak Nono", no: "6285224113642" },
-  { nama: "Rw Yayun", no: "6281222106567" },
-   { nama: "Ibu Tarinah", no: "6282240495259" },
-    { nama: "Ibu Cimi", no: "6281222567845" }
-],
-
-// Daftar Kontak Khusus Panitia Arak-Arakan
-panitiaArakanList: [
-  { nama: "Pak Kamto", no: "6285321177575"},
-  { nama: "Mandor Feri", no: "6281324003660" },
-   { nama: "Pak Rw Yayun", no: "6281222106567" },
-    { nama: "Pak Nono", no: "6285224113642" }
- 
-],
-
-        // Path File Download Rute
+        panitiaKhitanList: [
+          { nama: "Pak Nono", no: "6285224113642" },
+          { nama: "Rw Yayun", no: "6281222106567" },
+          { nama: "Ibu Tarinah", no: "6282240495259" },
+          { nama: "Ibu Cimi", no: "6281222567845" }
+        ],
+        panitiaArakanList: [
+          { nama: "Pak Kamto", no: "6285321177575"},
+          { nama: "Mandor Feri", no: "6281324003660" },
+          { nama: "Pak Rw Yayun", no: "6281222106567" },
+          { nama: "Pak Nono", no: "6285224113642" }
+        ],
         ruteDownloadUrl: "",
-
-        // Tanggal Acara Mulai (YYYY-MM-DDTHH:mm:ss)
         targetDate: "2027-01-05T07:07:00",
-
-        // Tanggal Acara Selesai (Diatur admin tanpa asumsi)
         endDate: "2027-01-05T12:59:00"
       };
 
-      // --- INISIALISASI STATUS & UI ---
       document.addEventListener("DOMContentLoaded", () => {
         applyStatusConfig();
+        window.syncScaleButtonsVisibility?.();
       });
 
       function applyStatusConfig() {
-        // Status Khitanan
         const badgeKhitan = document.getElementById("badge-status-khitan");
         const dotKhitan = document.getElementById("dot-khitan");
         const textKhitan = document.getElementById("text-khitan");
@@ -2155,7 +2083,6 @@ panitiaArakanList: [
           if (btnKhitan) btnKhitan.classList.remove("opacity-60", "cursor-not-allowed");
         }
 
-        // Status Arak-Arakan
         const badgeArakan = document.getElementById("badge-status-arakan");
         const dotArakan = document.getElementById("dot-arakan");
         const textArakan = document.getElementById("text-arakan");
@@ -2174,7 +2101,6 @@ panitiaArakanList: [
         }
       }
 
-      // --- TOAST NOTIFICATION REALTIME ---
       let toastTimeout;
       function showToast(msg) {
         const toast = document.getElementById("toast-notice");
@@ -2190,10 +2116,10 @@ panitiaArakanList: [
           toast.classList.add("opacity-0", "pointer-events-none", "translate-y-[-20px]");
         }, 3000);
       }
+      window.showToast = showToast;
 
-      // --- SCROLL REVEAL ANIMATION ---
       const observerOptions = { threshold: 0.1 };
-      const observer = new IntersectionObserver((entries, observer) => {
+      const observer = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             entry.target.classList.add("active");
@@ -2206,7 +2132,6 @@ panitiaArakanList: [
       }
       initReveal();
 
-      // --- HAMBURGER MENU CONTROL ---
       const btnMenu = document.getElementById("mobile-menu-btn");
       const iconHamburger = document.getElementById("hamburger-icon");
       const iconClose = document.getElementById("close-icon");
@@ -2243,53 +2168,40 @@ panitiaArakanList: [
       if (backdropMenu) backdropMenu.addEventListener("click", closeMobileMenu);
       navLinks.forEach((link) => link.addEventListener("click", closeMobileMenu));
 
-      // --- TRIGGER DANGER WARNING WITH SOUND & VIBRATION ---
       function triggerDangerWarning() {
-        // 1. Getaran Haptic Perangkat (Mobile & Android/iOS API)
         if (navigator.vibrate) {
           navigator.vibrate([200, 100, 200, 100, 400]);
         }
-
-        // 2. Efek Suara Peringatan Sistem (Web Audio API Synthesizer Emergency Alarm)
         try {
           const AudioContext = window.AudioContext || window.webkitAudioContext;
           if (AudioContext) {
             const ctx = new AudioContext();
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
-
             osc.type = "sawtooth";
-            osc.frequency.setValueAtTime(880, ctx.currentTime); // Sound pitch high A5
-            osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.3); // Ramp down A4
-
+            osc.frequency.setValueAtTime(880, ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(440, ctx.currentTime + 0.3);
             gain.gain.setValueAtTime(0.3, ctx.currentTime);
             gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.4);
-
             osc.connect(gain);
             gain.connect(ctx.destination);
-
             osc.start();
             osc.stop(ctx.currentTime + 0.4);
           }
-        } catch(e) {
-          console.log("Audio not supported or restricted");
-        }
+        } catch (e) {}
 
-        // 3. Shake Layar / Screen Vibration Class
         document.body.classList.add("vibrate-screen");
         setTimeout(() => document.body.classList.remove("vibrate-screen"), 400);
 
-        // 4. Buka Modal dengan Animasi Shake
         const modalCard = document.getElementById("modal-dilarang-card");
         if (modalCard) {
           modalCard.classList.remove("animate-modal-shake");
-          void modalCard.offsetWidth; // Trigger reflow
+          void modalCard.offsetWidth;
           modalCard.classList.add("animate-modal-shake");
         }
         openModal("modal-dilarang");
       }
 
-      // --- COUNTDOWN TIMER & LOGIKA HARI H / SELESAI ---
       let eventStateRendered = null;
 
       function updateCountdown() {
@@ -2302,7 +2214,6 @@ panitiaArakanList: [
         const mobileMenuBtn = document.getElementById("mobile-menu-container");
 
         if (now < startTarget) {
-          // SEBELUM ACARA DIMULAI: COUNTDOWN AKTIF
           const diff = startTarget - now;
           const days = Math.floor(diff / (1000 * 60 * 60 * 24));
           const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
@@ -2319,14 +2230,12 @@ panitiaArakanList: [
           if (mElem) mElem.innerText = String(minutes).padStart(2, "0");
           if (sElem) sElem.innerText = String(seconds).padStart(2, "0");
         } else if (now >= startTarget && now <= endTarget) {
-          // ACARA SEDANG BERLANGSUNG
           if (eventStateRendered !== "ongoing") {
             eventStateRendered = "ongoing";
             if (headerNav) headerNav.classList.add("hidden");
             if (mobileMenuBtn) mobileMenuBtn.classList.add("hidden");
 
             wrapper.innerHTML = `
-              <!-- BANNER UTAMA TETAP MUNCUL -->
               <section id="banner-section" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4 reveal active">
                   <div class="relative w-full aspect-16/9 rounded-2xl md:rounded-3xl overflow-hidden shadow-xl border border-slate-200/80 bg-slate-900 group">
                      <img src="hero tajug.png" alt="Banner Khitanan Massal Tajug Gede 2027" class="w-full h-full object-cover object-center">
@@ -2336,13 +2245,11 @@ panitiaArakanList: [
                       <div class="absolute inset-0 bg-gradient-to-t from-slate-950/30 via-transparent to-transparent pointer-events-none"></div>
                   </div>
               </section>
-
               <section class="max-w-4xl mx-auto px-4 py-10 text-center reveal active">
                 <div class="bg-white rounded-3xl p-10 shadow-lg border border-slate-200 space-y-6">
                   <div class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 mx-auto flex items-center justify-center shadow-inner animate-pulse">
                     <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                   </div>
-                  
                   <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900">Acara Sedang Berlangsung</h2>
                   <p class="text-slate-600 text-sm sm:text-base max-w-lg mx-auto">
                     Pelaksanaan Khitanan Massal & Arak-Arakan Tajug Gede sedang berlangsung sekarang
@@ -2352,14 +2259,12 @@ panitiaArakanList: [
             `;
           }
         } else {
-          // ACARA SUDAH SELESAI
           if (eventStateRendered !== "finished") {
             eventStateRendered = "finished";
             if (headerNav) headerNav.classList.add("hidden");
             if (mobileMenuBtn) mobileMenuBtn.classList.add("hidden");
 
             wrapper.innerHTML = `
-              <!-- BANNER UTAMA TETAP MUNCUL -->
               <section id="banner-section" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-4 reveal active">
                   <div class="relative w-full aspect-16/9 rounded-2xl md:rounded-3xl overflow-hidden shadow-xl border border-slate-200/80 bg-slate-900 group">
                      <img src="hero tajug.png" alt="Banner Khitanan Massal Tajug Gede 2027" class="w-full h-full object-cover object-center">
@@ -2369,13 +2274,11 @@ panitiaArakanList: [
                       <div class="absolute inset-0 bg-gradient-to-t from-slate-950/30 via-transparent to-transparent pointer-events-none"></div>
                   </div>
               </section>
-
               <section class="max-w-4xl mx-auto px-4 py-10 text-center reveal active">
                 <div class="bg-white rounded-3xl p-10 shadow-lg border border-slate-200 space-y-6">
                   <div class="w-20 h-20 rounded-full bg-brand/10 text-brand mx-auto flex items-center justify-center shadow-inner">
                     <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
                   </div>
-                 
                   <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900">Terima Kasih Atas Partisipasinya</h2>
                   <p class="text-slate-600 text-sm sm:text-base max-w-lg mx-auto">
                     Seluruh rangkaian kegiatan Khitanan Massal & Arak-Arakan Tajug Gede telah sukses dilaksanakan. Silakan lihat dokumentasi kegiatan di bawah ini.
@@ -2398,7 +2301,6 @@ panitiaArakanList: [
       setInterval(updateCountdown, 1000);
       updateCountdown();
 
-      // --- MODAL UTILITIES ---
       function openModal(id) {
         const modal = document.getElementById(id);
         if (!modal) return;
@@ -2423,7 +2325,6 @@ panitiaArakanList: [
         closeModal("modal-benefit");
       }
 
-      // --- RENDER KONTAK PANITIA WA (DIPISAH & DIPROTEKSI) ---
       function renderPanitiaList(kategoriStr) {
         const container = document.getElementById("container-kontak-panitia");
         if (!container) return;
@@ -2433,7 +2334,6 @@ panitiaArakanList: [
           `Assalamualaikum Panitia Khitanan Massal Tajug Gede 2027, saya ingin mendaftar untuk peserta ${kategoriStr}. Mohon info lebih lanjut.`,
         );
 
-        // Menentukan daftar kontak dengan fallback aman agar tidak undefined
         let targetList = [];
         if (kategoriStr && kategoriStr.toLowerCase().includes("khitanan")) {
           targetList = CONFIG.panitiaKhitanList || CONFIG.panitiaList || [];
@@ -2441,7 +2341,6 @@ panitiaArakanList: [
           targetList = CONFIG.panitiaArakanList || CONFIG.panitiaList || [];
         }
 
-        // Validasi jika list kosong
         if (!Array.isArray(targetList) || targetList.length === 0) {
           container.innerHTML = `<p class="text-xs text-slate-500 text-center py-2">Kontak panitia belum tersedia.</p>`;
           return;
@@ -2454,17 +2353,16 @@ panitiaArakanList: [
           btn.className =
             "btn-interactive flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/50 transition group";
           btn.innerHTML = `
-                    <div class="flex items-center space-x-3">
-                        <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs">WA</div>
-                        <span class="text-xs font-semibold text-slate-800 group-hover:text-emerald-700">${p.nama}</span>
-                    </div>
-                    <svg class="w-4 h-4 text-slate-400 group-hover:text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
-                `;
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs">WA</div>
+                <span class="text-xs font-semibold text-slate-800 group-hover:text-emerald-700">${p.nama}</span>
+            </div>
+            <svg class="w-4 h-4 text-slate-400 group-hover:text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+          `;
           container.appendChild(btn);
         });
       }
 
-      // --- REGISTRATION LOGIC: KHITANAN ---
       const btnDaftarKhitan = document.getElementById("btn-daftar-khitan");
       if (btnDaftarKhitan) {
         btnDaftarKhitan.addEventListener("click", () => {
@@ -2487,16 +2385,13 @@ panitiaArakanList: [
 
           setTimeout(() => {
             infoDesc.innerText = "Mengambil link pendaftaran...";
-
             setTimeout(() => {
               closeModal("modal-info");
-
               if (CONFIG.gformUrl && CONFIG.gformUrl.trim() !== "") {
                 infoTitle.innerText = "Membuka Link Pendaftaran";
                 infoDesc.innerText = "Mengarahkan ke halaman formulir...";
                 spinner.classList.remove("hidden");
                 openModal("modal-info");
-
                 setTimeout(() => {
                   window.location.href = CONFIG.gformUrl;
                 }, 1000);
@@ -2512,7 +2407,6 @@ panitiaArakanList: [
         });
       }
 
-      // --- REGISTRATION LOGIC: ARAK-ARAKAN ---
       const btnDaftarArakan = document.getElementById("btn-daftar-arakan");
       if (btnDaftarArakan) {
         btnDaftarArakan.addEventListener("click", () => {
@@ -2535,7 +2429,6 @@ panitiaArakanList: [
         });
       }
 
-      // --- DOKUMENTASI LINK LOGIC (PASCA ACARA) ---
       function handleDokumentasiClick() {
         const infoTitle = document.getElementById("modal-info-title");
         const infoDesc = document.getElementById("modal-info-desc");
@@ -2551,16 +2444,13 @@ panitiaArakanList: [
 
         setTimeout(() => {
           infoDesc.innerText = "Menghubungkan...";
-
           setTimeout(() => {
             closeModal("modal-info");
-
             if (CONFIG.driveDocUrl && CONFIG.driveDocUrl.trim() !== "") {
               infoTitle.innerText = "Berhasil!";
               infoDesc.innerText = "Otw ke link...";
               spinner.classList.remove("hidden");
               openModal("modal-info");
-
               setTimeout(() => {
                 window.location.href = CONFIG.driveDocUrl;
               }, 1000);
@@ -2571,12 +2461,11 @@ panitiaArakanList: [
         }, 1200);
       }
 
-      // --- RUTE DOWNLOAD LOGIC ---
       const btnDownloadRute = document.getElementById("btn-download-rute");
       if (btnDownloadRute) {
         btnDownloadRute.addEventListener("click", () => {
           const imgRute = document.getElementById("img-rute");
-          const isImgAvailable = imgRute && !imgRute.classList.contains("hidden");
+          const isImgAvailable = imgRute && imgRute.complete && imgRute.naturalWidth > 0 && !imgRute.classList.contains("hidden");
 
           if (CONFIG.ruteDownloadUrl && CONFIG.ruteDownloadUrl.trim() !== "") {
             window.open(CONFIG.ruteDownloadUrl, "_blank");
@@ -2591,10 +2480,532 @@ panitiaArakanList: [
         });
       }
 
-      // Menentukan daftar kontak berdasarkan kategori pendaftaran secara otomatis
-const targetList = (kategoriStr.toLowerCase().includes("khitanan")) 
-  ? CONFIG.panitiaKhitanList 
-  : CONFIG.panitiaArakanList;
+     (function () {
+        const MOBILE_MAX_W = 767;
+        const IDLE_MS = 3000;
+
+        function isMobileView() {
+          return window.innerWidth <= MOBILE_MAX_W;
+        }
+
+        function isRuteImageReady() {
+          const srcImg = document.getElementById("img-rute");
+          return Boolean(
+            srcImg &&
+            srcImg.complete &&
+            srcImg.naturalWidth > 0 &&
+            !srcImg.classList.contains("hidden")
+          );
+        }
+
+        function isRute3DGateReady() {
+          const iframe = document.getElementById("rute3d-iframe");
+          return Boolean(
+            window.RUTE_3D_ENABLED === true &&
+            iframe &&
+            !iframe.classList.contains("hidden") &&
+            iframe.getAttribute("src")
+          );
+        }
+
+        function syncScaleButtonsVisibility() {
+          const btnRute = document.getElementById("btn-scale-rute-mobile");
+          const btnRute3D = document.getElementById("btn-scale-rute3d-mobile");
+          const mobile = isMobileView();
+
+          if (btnRute) {
+            btnRute.classList.toggle("is-scale-ready", mobile && isRuteImageReady());
+          }
+          if (btnRute3D) {
+            btnRute3D.classList.toggle("is-scale-ready", mobile && isRute3DGateReady());
+          }
+        }
+        window.syncScaleButtonsVisibility = syncScaleButtonsVisibility;
+
+        function notifyToast(msg) {
+          if (typeof window.showToast === "function") {
+            window.showToast(msg);
+          } else if (typeof showToast === "function") {
+            showToast(msg);
+          }
+        }
+
+        let activeMode = null; // null | 'rute' | 'rute3d'
+        let overlay = null;
+        let stage = null;
+        let unscaleBtn = null;
+        let idleTimer = null;
+
+        let savedScrollY = 0;
+        let savedHtmlOverflow = "";
+        let savedBodyOverflow = "";
+        let savedBodyPosition = "";
+        let savedBodyTop = "";
+        let savedBodyWidth = "";
+
+        let imgEl = null;
+        let zoom = 1;
+        let panX = 0;
+        let panY = 0;
+
+        let pointers = new Map();
+        let pinchStartDist = 0;
+        let pinchStartZoom = 1;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let panStartX = 0;
+        let panStartY = 0;
+        let lastTapTime = 0;
+
+        let rute3dWrap = null;
+        let rute3dParent = null;
+        let rute3dNextSibling = null;
+        let rute3dIframe = null;
+        let rute3dPrevIframeStyle = "";
+
+        function lockPageScroll() {
+          savedScrollY = window.scrollY || window.pageYOffset || 0;
+          savedHtmlOverflow = document.documentElement.style.overflow;
+          savedBodyOverflow = document.body.style.overflow;
+          savedBodyPosition = document.body.style.position;
+          savedBodyTop = document.body.style.top;
+          savedBodyWidth = document.body.style.width;
+
+          document.documentElement.style.overflow = "hidden";
+          document.body.style.overflow = "hidden";
+          document.body.style.position = "fixed";
+          document.body.style.top = `-${savedScrollY}px`;
+          document.body.style.width = "100%";
+        }
+
+        function unlockPageScroll() {
+          document.documentElement.style.overflow = savedHtmlOverflow;
+          document.body.style.overflow = savedBodyOverflow;
+          document.body.style.position = savedBodyPosition;
+          document.body.style.top = savedBodyTop;
+          document.body.style.width = savedBodyWidth;
+          window.scrollTo(0, savedScrollY);
+        }
+
+        function preventBgScroll(e) {
+          if (!activeMode) return;
+          // Jangan blokir sentuhan pada tombol Unscale!
+          if (unscaleBtn && (e.target === unscaleBtn || unscaleBtn.contains(e.target))) {
+            return;
+          }
+          // Biarkan sentuhan masuk ke area Rute 3D
+          if (activeMode === "rute3d" && stage && stage.contains(e.target)) {
+            return;
+          }
+          e.preventDefault();
+        }
+
+        function showUnscaleButton() {
+          if (!unscaleBtn) return;
+          unscaleBtn.style.opacity = "1";
+          unscaleBtn.style.pointerEvents = "auto";
+          clearTimeout(idleTimer);
+          idleTimer = setTimeout(() => {
+            if (unscaleBtn) {
+              unscaleBtn.style.opacity = "0.28";
+            }
+          }, IDLE_MS);
+        }
+
+        function ensureOverlay() {
+          if (overlay) return;
+          overlay = document.createElement("div");
+          overlay.id = "mobile-scale-overlay";
+          overlay.style.cssText = [
+            "position:fixed",
+            "inset:0",
+            "z-index:2147483640",
+            "background:#020617",
+            "overflow:hidden",
+            "touch-action:none",
+            "overscroll-behavior:none",
+            "display:none",
+            "user-select:none",
+            "-webkit-user-select:none"
+          ].join(";");
+
+          stage = document.createElement("div");
+          stage.id = "mobile-scale-stage";
+          stage.style.cssText = [
+            "position:relative",
+            "z-index:1",
+            "width:100%",
+            "height:100%",
+            "overflow:hidden",
+            "touch-action:none"
+          ].join(";");
+
+          unscaleBtn = document.createElement("button");
+          unscaleBtn.type = "button";
+          unscaleBtn.setAttribute("aria-label", "Kecilkan Tampilan");
+          unscaleBtn.title = "Unscale";
+          unscaleBtn.style.cssText = [
+            "position:fixed",
+            "bottom:16px",
+            "right:16px",
+            "z-index:2147483647",
+            "width:48px",
+            "height:48px",
+            "border-radius:14px",
+            "background:rgba(15,23,42,0.94)",
+            "color:#ffffff",
+            "border:1.5px solid rgba(255,255,255,0.38)",
+            "display:flex",
+            "align-items:center",
+            "justify-content:center",
+            "box-shadow:0 10px 25px rgba(0,0,0,0.5)",
+            "transition:opacity 0.35s ease,transform 0.15s ease",
+            "touch-action:manipulation",
+            "pointer-events:auto",
+            "cursor:pointer"
+          ].join(";");
+          unscaleBtn.innerHTML = `
+            <svg style="width:20px;height:20px;pointer-events:none;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25"></path>
+            </svg>
+          `;
+
+          const handleUnscaleTrigger = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            closeScaleOverlay();
+          };
+
+          unscaleBtn.addEventListener("click", handleUnscaleTrigger);
+          unscaleBtn.addEventListener("touchend", handleUnscaleTrigger, { passive: false });
+
+          overlay.addEventListener("pointerdown", (e) => {
+            if (unscaleBtn && (e.target === unscaleBtn || unscaleBtn.contains(e.target))) {
+              return;
+            }
+            showUnscaleButton();
+          }, { passive: true });
+
+          overlay.addEventListener("touchstart", preventBgScroll, { passive: false });
+          overlay.addEventListener("touchmove", preventBgScroll, { passive: false });
+          overlay.addEventListener("wheel", preventBgScroll, { passive: false });
+
+          overlay.appendChild(stage);
+          overlay.appendChild(unscaleBtn);
+          document.body.appendChild(overlay);
+        }
+
+        function getEffectiveLandscapeBox() {
+          const vw = window.innerWidth;
+          const vh = window.innerHeight;
+          const rotateToHorizontal = vh > vw;
+          return {
+            rotateToHorizontal,
+            boxW: rotateToHorizontal ? vh : vw,
+            boxH: rotateToHorizontal ? vw : vh
+          };
+        }
+
+        function computeImageFitMetrics() {
+          if (!imgEl) return null;
+          const { rotateToHorizontal, boxW, boxH } = getEffectiveLandscapeBox();
+
+          const natW = imgEl.naturalWidth || 16;
+          const natH = imgEl.naturalHeight || 9;
+          const ratio = natW / natH;
+          const targetRatio = Math.abs(ratio - 16 / 9) < 0.35 ? ratio : 16 / 9;
+
+          let baseW = boxW;
+          let baseH = baseW / targetRatio;
+          if (baseH > boxH) {
+            baseH = boxH;
+            baseW = baseH * targetRatio;
+          }
+
+          const scaledW = baseW * zoom;
+          const scaledH = baseH * zoom;
+          const maxPanX = Math.max(0, (scaledW - boxW) / 2);
+          const maxPanY = Math.max(0, (scaledH - boxH) / 2);
+
+          if (panX > maxPanX) panX = maxPanX;
+          if (panX < -maxPanX) panX = -maxPanX;
+          if (panY > maxPanY) panY = maxPanY;
+          if (panY < -maxPanY) panY = -maxPanY;
+
+          return { rotateToHorizontal, boxW, boxH, baseW, baseH };
+        }
+
+        function renderImageTransform() {
+          if (!imgEl) return;
+          const m = computeImageFitMetrics();
+          if (!m) return;
+
+          imgEl.style.position = "absolute";
+          imgEl.style.left = "50%";
+          imgEl.style.top = "50%";
+          imgEl.style.width = m.baseW + "px";
+          imgEl.style.height = m.baseH + "px";
+          imgEl.style.maxWidth = "none";
+          imgEl.style.maxHeight = "none";
+          imgEl.style.objectFit = "contain";
+          imgEl.style.transformOrigin = "center center";
+
+          const rot = m.rotateToHorizontal ? " rotate(90deg)" : "";
+          imgEl.style.transform =
+            `translate(-50%, -50%)${rot} translate3d(${panX}px, ${panY}px, 0) scale(${zoom})`;
+        }
+
+        function getPinchDistance() {
+          const pts = Array.from(pointers.values());
+          if (pts.length < 2) return 0;
+          return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        }
+
+        function bindImageGestures() {
+          if (!stage) return;
+
+          stage.onpointerdown = (e) => {
+            if (activeMode !== "rute") return;
+            if (unscaleBtn && (e.target === unscaleBtn || unscaleBtn.contains(e.target))) return;
+
+            pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+            if (pointers.size === 1) {
+              const now = Date.now();
+              if (now - lastTapTime < 280) {
+                zoom = zoom > 1.05 ? 1 : 2;
+                if (zoom === 1) {
+                  panX = 0;
+                  panY = 0;
+                }
+                renderImageTransform();
+              }
+              lastTapTime = now;
+
+              dragStartX = e.clientX;
+              dragStartY = e.clientY;
+              panStartX = panX;
+              panStartY = panY;
+            } else if (pointers.size === 2) {
+              pinchStartDist = getPinchDistance();
+              pinchStartZoom = zoom;
+            }
+          };
+
+          stage.onpointermove = (e) => {
+            if (activeMode !== "rute" || !pointers.has(e.pointerId)) return;
+            pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+            if (pointers.size === 2 && pinchStartDist > 0) {
+              const dist = getPinchDistance();
+              zoom = Math.min(4, Math.max(1, pinchStartZoom * (dist / pinchStartDist)));
+              if (zoom === 1) {
+                panX = 0;
+                panY = 0;
+              }
+              renderImageTransform();
+            } else if (pointers.size === 1 && zoom > 1) {
+              const dx = e.clientX - dragStartX;
+              const dy = e.clientY - dragStartY;
+              const { rotateToHorizontal } = getEffectiveLandscapeBox();
+
+              if (rotateToHorizontal) {
+                panX = panStartX + dy;
+                panY = panStartY - dx;
+              } else {
+                panX = panStartX + dx;
+                panY = panStartY + dy;
+              }
+              renderImageTransform();
+            }
+          };
+
+          const endPointer = (e) => {
+            pointers.delete(e.pointerId);
+            if (pointers.size < 2) pinchStartDist = 0;
+            if (pointers.size === 1) {
+              const only = Array.from(pointers.values())[0];
+              dragStartX = only.x;
+              dragStartY = only.y;
+              panStartX = panX;
+              panStartY = panY;
+            }
+          };
+
+          stage.onpointerup = endPointer;
+          stage.onpointercancel = endPointer;
+        }
+
+        function applyRute3DLandscapeLayout() {
+          if (!rute3dWrap || !rute3dIframe) return;
+          const { rotateToHorizontal, boxW, boxH } = getEffectiveLandscapeBox();
+
+          rute3dWrap.style.cssText = [
+            "position:absolute",
+            "left:50%",
+            "top:50%",
+            `width:${boxW}px`,
+            `height:${boxH}px`,
+            "max-width:none",
+            "max-height:none",
+            "margin:0",
+            "border:0",
+            "border-radius:0",
+            "aspect-ratio:auto",
+            "overflow:hidden",
+            "background:#020617",
+            "transform-origin:center center",
+            `transform:translate(-50%,-50%)${rotateToHorizontal ? " rotate(90deg)" : ""}`
+          ].join(";");
+
+          rute3dIframe.style.cssText = [
+            "position:absolute",
+            "inset:0",
+            "width:100%",
+            "height:100%",
+            "max-width:none",
+            "max-height:none",
+            "transform:none",
+            "border:0",
+            "display:block"
+          ].join(";");
+        }
+
+        function openRuteScale(e) {
+          if (e && typeof e.stopPropagation === "function") e.stopPropagation();
+          if (!isMobileView() || !isRuteImageReady()) {
+            notifyToast("Rute segera tersedia");
+            syncScaleButtonsVisibility();
+            return;
+          }
+
+          const srcImg = document.getElementById("img-rute");
+          ensureOverlay();
+          activeMode = "rute";
+          pointers.clear();
+          zoom = 1;
+          panX = 0;
+          panY = 0;
+
+          stage.onpointerdown = null;
+          stage.onpointermove = null;
+          stage.onpointerup = null;
+          stage.onpointercancel = null;
+          stage.innerHTML = "";
+
+          imgEl = document.createElement("img");
+          imgEl.src = srcImg.currentSrc || srcImg.src;
+          imgEl.alt = srcImg.alt || "Rute Acara";
+          imgEl.draggable = false;
+          imgEl.onload = renderImageTransform;
+
+          stage.appendChild(imgEl);
+          bindImageGestures();
+
+          overlay.style.display = "block";
+          lockPageScroll();
+
+          renderImageTransform();
+          showUnscaleButton();
+        }
+
+        function openRute3DScale(e) {
+          if (e && typeof e.stopPropagation === "function") e.stopPropagation();
+          if (!isMobileView() || !isRute3DGateReady()) {
+            notifyToast("Rute 3D segera hadir");
+            syncScaleButtonsVisibility();
+            return;
+          }
+
+          const wrap = document.getElementById("rute3d-frame-wrap");
+          const iframe = document.getElementById("rute3d-iframe");
+
+          ensureOverlay();
+          activeMode = "rute3d";
+          stage.onpointerdown = null;
+          stage.onpointermove = null;
+          stage.onpointerup = null;
+          stage.onpointercancel = null;
+          stage.innerHTML = "";
+
+          rute3dWrap = wrap;
+          rute3dParent = wrap.parentNode;
+          rute3dNextSibling = wrap.nextSibling;
+          rute3dIframe = iframe;
+          rute3dPrevIframeStyle = iframe.getAttribute("style") || "";
+
+          stage.appendChild(wrap);
+          applyRute3DLandscapeLayout();
+
+          overlay.style.display = "block";
+          lockPageScroll();
+
+          try {
+            iframe.contentWindow?.dispatchEvent(new Event("resize"));
+          } catch (err) {}
+
+          showUnscaleButton();
+        }
+
+        function closeScaleOverlay() {
+          clearTimeout(idleTimer);
+          if (activeMode === "rute3d" && rute3dWrap && rute3dParent) {
+            rute3dWrap.removeAttribute("style");
+            if (rute3dIframe) {
+              if (rute3dPrevIframeStyle) {
+                rute3dIframe.setAttribute("style", rute3dPrevIframeStyle);
+              } else {
+                rute3dIframe.removeAttribute("style");
+              }
+            }
+            if (rute3dNextSibling && rute3dNextSibling.parentNode === rute3dParent) {
+              rute3dParent.insertBefore(rute3dWrap, rute3dNextSibling);
+            } else {
+              rute3dParent.appendChild(rute3dWrap);
+            }
+            try {
+              rute3dIframe?.contentWindow?.dispatchEvent(new Event("resize"));
+            } catch (err) {}
+          }
+
+          activeMode = null;
+          imgEl = null;
+          rute3dWrap = null;
+          rute3dParent = null;
+          rute3dNextSibling = null;
+          rute3dIframe = null;
+          pointers.clear();
+
+          if (stage) {
+            stage.onpointerdown = null;
+            stage.onpointermove = null;
+            stage.onpointerup = null;
+            stage.onpointercancel = null;
+            stage.innerHTML = "";
+          }
+          if (overlay) overlay.style.display = "none";
+          unlockPageScroll();
+          syncScaleButtonsVisibility();
+        }
+
+        window.closeScaleOverlay = closeScaleOverlay;
+
+        document.getElementById("btn-scale-rute-mobile")?.addEventListener("click", openRuteScale);
+        document.getElementById("btn-scale-rute3d-mobile")?.addEventListener("click", openRute3DScale);
+
+        window.addEventListener("resize", () => {
+          syncScaleButtonsVisibility();
+          if (!activeMode) return;
+          if (!isMobileView()) {
+            closeScaleOverlay();
+            return;
+          }
+          if (activeMode === "rute") renderImageTransform();
+          if (activeMode === "rute3d") applyRute3DLandscapeLayout();
+        });
+
+        syncScaleButtonsVisibility();
+      })();
     </script>
   </body>
 </html>

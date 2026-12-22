@@ -247,7 +247,7 @@
     <script>
         // Ganti URL lagu backsound otomatis di bawah ini (mendukung .mp3 / .ogg / .wav)
         const AUTO_BACKSOUND_URL = 'GAMELAN CIREBON.mp3';
-        const CROWD_AMBIENCE_GAIN_RATIO = 0.32;
+        const CROWD_AMBIENCE_GAIN_RATIO = 0.15;
 
         // Skala peta diperluas agar jarak antar ruas jalan lebih lega
         const MAP_SCALE = 1.0;
@@ -358,7 +358,7 @@
         const backsoundAudio = new Audio();
         backsoundAudio.loop = true;
         backsoundAudio.preload = 'auto';
-        let masterVolume = 0.28;
+        let masterVolume = 0.20;
         let isAudioMuted = false;
 
         function ensureAudioContext() {

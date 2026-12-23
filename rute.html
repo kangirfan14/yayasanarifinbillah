@@ -215,7 +215,7 @@ body.walking #bar{display:none}body.walking #mini,body.walking #list,body.walkin
         <button class="btn sq" id="b-list" title="Daftar titik"><svg class="i"><use href="#i-list"/></svg></button>
         <button class="btn sq" id="b-map" title="Peta mini"><svg class="i"><use href="#i-map"/></svg></button>
       </div>
-      <button class="btn music" id="b-music" title="Nyalakan atau matikan lagu arak-arakan"><svg class="i"><use id="b-music-ic" href="#i-music"/></svg><span id="b-music-tx">Aktifkan Lagu</span></button>
+      <button class="btn music" id="b-music" title="Nyalakan atau matikan lagu"><svg class="i"><use id="b-music-ic" href="#i-music"/></svg><span id="b-music-tx">Aktifkan Lagu</span></button>
       <div id="vol"><button id="b-mute" aria-label="Mute"><svg class="i"><use id="b-mute-ic" href="#i-vol"/></svg></button><input id="vol-r" type="range" min="0" max="100" value="55" aria-label="Volume" /><span id="vol-l" style="width:30px;text-align:right">55%</span></div>
     </div>
   </div>
@@ -233,7 +233,7 @@ body.walking #bar{display:none}body.walking #mini,body.walking #list,body.walkin
   </div>
 </div>
 
-<div id="loader"><div class="ring"></div><h3>Membangun Desa Karangsari…</h3><div id="lbar"><div></div></div><p id="ltxt">Menyiapkan…</p></div>
+<div id="loader"><div class="ring"></div><h3>Membangun Rute…</h3><div id="lbar"><div></div></div><p id="ltxt">Menyiapkan…</p></div>
 
 <script>
 (function(){
@@ -1870,7 +1870,7 @@ function updateProgress() {
   if (near !== nowCp) { nowCp = near; if (near >= 0) { $('now-txt').textContent = ROUTE_CHECKPOINTS[near].shortLabel.replace(/^\d+\.\s*/, ''); if (CAM.mode === 'tour' && near !== lastAuto) { lastAuto = near; selectCheckpoint(near, false); } } }
 }
 /* ---------- audio: lagu TIDAK menyala otomatis; hanya setelah tombol "Aktifkan Lagu" ditekan ---------- */
-const AUTO_BACKSOUND_URL = 'arak arakan.mp3', CROWD_GAIN = .3;
+const AUTO_BACKSOUND_URL = 'GAMELAN CIREBON.mp3', CROWD_GAIN = .3;
 let audioCtx = null, crowdGain = null, crowdStarted = false, masterVol = .55, muted = false, musicOn = false; const bgm = new Audio(); bgm.loop = true; bgm.preload = 'none';
 function ensureAudio() { if (!audioCtx) { const C = window.AudioContext || window.webkitAudioContext; if (C) audioCtx = new C(); } if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => { }); if (audioCtx && !crowdStarted) startCrowd(); }
 function startCrowd() {

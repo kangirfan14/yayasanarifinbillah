@@ -104,7 +104,7 @@ svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke
 #walkintro{display:none;position:absolute;left:50%;top:22%;transform:translateX(-50%);padding:14px 18px;font-size:12.5px;line-height:1.6;text-align:center;width:min(360px,calc(100vw - 32px));border-color:rgba(45,212,191,.5)}
 #walkintro.on{display:block;animation:rise .3s ease}#walkintro b{display:block;font-size:14px;color:#5eead4;margin-bottom:4px}#walkintro u{text-decoration:none;color:var(--amber);font-weight:800}
 .ts{display:none}.kb{display:inline}
-@media (pointer:coarse){.ts{display:inline}.kb{display:none}#walkintro .ts{display:block}}
+@media (pointer:coarse){#walkhint,#walkintro{display:none!important}}
 #cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.55)}
 #joy{position:fixed;left:max(24px,env(safe-area-inset-left));bottom:max(170px,calc(env(safe-area-inset-bottom) + 160px));width:116px;height:116px;border-radius:50%;background:rgba(255,255,255,.07);border:2px dashed rgba(255,255,255,.28);display:none;pointer-events:none;transition:opacity .2s,background .15s}
 #joy em{position:absolute;left:0;right:0;bottom:-18px;text-align:center;font-style:normal;font-size:9px;font-weight:800;letter-spacing:.14em;color:rgba(255,255,255,.55)}
@@ -215,7 +215,7 @@ body.walking #bar{display:none}body.walking #mini,body.walking #list,body.walkin
         <button class="btn sq" id="b-list" title="Daftar titik"><svg class="i"><use href="#i-list"/></svg></button>
         <button class="btn sq" id="b-map" title="Peta mini"><svg class="i"><use href="#i-map"/></svg></button>
       </div>
-      <button class="btn music" id="b-music" title="Nyalakan atau matikan lagu"><svg class="i"><use id="b-music-ic" href="#i-music"/></svg><span id="b-music-tx">Aktifkan Lagu</span></button>
+      <button class="btn music" id="b-music" title="Nyalakan atau matikan lagu arak-arakan"><svg class="i"><use id="b-music-ic" href="#i-music"/></svg><span id="b-music-tx">Aktifkan Lagu</span></button>
       <div id="vol"><button id="b-mute" aria-label="Mute"><svg class="i"><use id="b-mute-ic" href="#i-vol"/></svg></button><input id="vol-r" type="range" min="0" max="100" value="55" aria-label="Volume" /><span id="vol-l" style="width:30px;text-align:right">55%</span></div>
     </div>
   </div>
@@ -1770,7 +1770,7 @@ function pushOut(x, z, r) {
   return [x, z];
 }
 function enterWalk(x, z, yaw) {
-  CAM.mode = 'walk'; CAM.wx = x; CAM.wz = z; CAM.wyaw = yaw; CAM.wpitch = -.04; camera.near = .08; camera.updateProjectionMatrix(); $('card').classList.remove('on'); syncModeButtons(); WALK.auto = false; $('w-auto').classList.remove('on'); if (!WALK.seen) { WALK.seen = true; $('walkintro').classList.add('on'); setTimeout(() => $('walkintro').classList.remove('on'), 9000); }
+  CAM.mode = 'walk'; CAM.wx = x; CAM.wz = z; CAM.wyaw = yaw; CAM.wpitch = -.04; camera.near = .08; camera.updateProjectionMatrix(); $('card').classList.remove('on'); syncModeButtons(); WALK.auto = false; $('w-auto').classList.remove('on'); if (!WALK.seen && !COARSE) { WALK.seen = true; $('walkintro').classList.add('on'); setTimeout(() => $('walkintro').classList.remove('on'), 9000); }
 }
 function exitWalk() { if (CAM.mode !== 'walk') return; camera.near = .3; camera.updateProjectionMatrix(); const ty = CAM.wyaw; CAM.tgt.set(CAM.wx, 1.2, CAM.wz); CAM.dtgt.set(CAM.wx, 1.2, CAM.wz); CAM.yaw = CAM.dyaw = ty + Math.PI; CAM.pitch = CAM.dpitch = .5; CAM.dist = CAM.ddist = 10; CAM.mode = 'custom'; syncModeButtons(); }
 function updateWalk(dt, t) {
@@ -1969,12 +1969,12 @@ let ROOT_STATIC, ROOT_DYN, GROUND_MESH;
 async function boot() {
   try {
     const cv = document.createElement('canvas'); if (!(window.WebGLRenderingContext && (cv.getContext('webgl2') || cv.getContext('webgl')))) throw new Error('WebGL tidak tersedia');
-    renderer = new THREE.WebGLRenderer({ antialias: !COARSE, powerPreference: 'high-performance' });
-    PR.max = Math.min(window.devicePixelRatio || 1, COARSE ? 1.5 : 1.75); PR.cur = PR.max; renderer.setPixelRatio(PR.cur); renderer.setSize(innerWidth, innerHeight); renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.shadowMap.enabled = true; renderer.shadowMap.type = COARSE ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; $('stage').appendChild(renderer.domElement);
-    MAXANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy()); const maxT = renderer.capabilities.maxTextureSize;
+    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    PR.max = Math.min(window.devicePixelRatio || 1, COARSE ? 2 : 2); PR.cur = COARSE ? Math.min(PR.max, 1.5) : PR.max; renderer.setPixelRatio(PR.cur); renderer.setSize(innerWidth, innerHeight); renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; $('stage').appendChild(renderer.domElement);
+    MAXANISO = Math.min(COARSE ? 8 : 16, renderer.capabilities.getMaxAnisotropy()); const maxT = renderer.capabilities.maxTextureSize;
     const lowMem = (navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4 && COARSE);
-    SHADOW_RES = COARSE ? (lowMem ? 1024 : 1536) : 2048; GRD.S = (!COARSE && maxT >= 8192) ? 4096 : (maxT >= 4096 && !lowMem ? 3072 : 2048);
+    const strong = !lowMem && (navigator.hardwareConcurrency || 8) >= 6; SHADOW_RES = COARSE ? (lowMem ? 1024 : 2048) : (strong ? 4096 : 2048); GRD.S = (!COARSE && maxT >= 8192) ? (strong ? 4096 : 4096) : (maxT >= 4096 && !lowMem ? 3072 : 2048);
     scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(baseFov(), innerWidth / innerHeight, .3, 1500); clock = new THREE.Clock();
     try { await document.fonts.load('800 40px Inter'); await document.fonts.load('900 40px Inter'); } catch (e) { }
     await step('Melukis tekstur dinding, genteng, dan bata…', 6); buildTextures(); buildMaterials(); buildNatureMaterials();

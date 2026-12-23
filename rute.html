@@ -722,9 +722,9 @@ function layoutCrowd() {
 
 /* ---- 04_ground.js ---- */
 /* ================= TANAH: jalan, sawah, pekarangan dilukis ke satu kanvas besar ================= */
-const GRD = { x0: -145, z0: -128, w: 260, h: 260, S: 4096 };
-function buildGroundCanvas() {
-  const S = GRD.S, c = mkCanvas(S, S), g = c.getContext('2d'); const kx = S / GRD.w, kz = S / GRD.h;
+const GRD = { x0: -145, z0: -128, w: 260, h: 260, S: 4096, N: 2, T: 2048, P: 8 };
+function buildGroundCanvas(tx, tz) {   // satu petak (tx,tz) dari kisi GRD.N x GRD.N; gambar penuh dilukis ulang dan dipotong per petak
+  tx = tx || 0; tz = tz || 0; const N = GRD.N || 1, T = GRD.T, P = GRD.P || 0, S = T * N, c = mkCanvas(T + 2 * P, T + 2 * P), g = c.getContext('2d'); g.translate(P - tx * T, P - tz * T); const kx = S / GRD.w, kz = S / GRD.h;
   const X = x => (x - GRD.x0) * kx, Z = z => (z - GRD.z0) * kz, K = m => m * kx;
   seed(404);
   /* dasar: tanah berumput */
@@ -816,7 +816,7 @@ function buildGroundCanvas() {
 
 /* material tanah: tekstur kanvas + detail butiran dilapis lewat shader */
 function makeGroundMaterial(canvas) {
-  const t = toTex(canvas, { repeat: false, aniso: Math.min(MAXANISO, 8) }); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  const t = toTex(canvas, { repeat: false, aniso: MAXANISO }); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; const pk = GRD.T / (GRD.T + 2 * GRD.P); t.repeat.set(pk, pk); t.offset.set(GRD.P / (GRD.T + 2 * GRD.P), GRD.P / (GRD.T + 2 * GRD.P));
   const mat = new THREE.MeshStandardMaterial({ map: t, roughness: .93, metalness: 0, bumpMap: t, bumpScale: 1.1 });
   mat.onBeforeCompile = sh => {
     sh.uniforms.detailMap = { value: TEX.detail };
@@ -1974,7 +1974,7 @@ async function boot() {
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false; $('stage').appendChild(renderer.domElement);
     MAXANISO = Math.min(COARSE ? 8 : 16, renderer.capabilities.getMaxAnisotropy()); const maxT = renderer.capabilities.maxTextureSize;
     const lowMem = (navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4 && COARSE);
-    const strong = !lowMem && (navigator.hardwareConcurrency || 8) >= 6; SHADOW_RES = COARSE ? (lowMem ? 1024 : 2048) : (strong ? 4096 : 2048); GRD.S = (!COARSE && maxT >= 8192) ? (strong ? 4096 : 4096) : (maxT >= 4096 && !lowMem ? 3072 : 2048);
+    const strong = !lowMem && (navigator.hardwareConcurrency || 8) >= 6; SHADOW_RES = COARSE ? (lowMem ? 1024 : 2048) : (strong ? 4096 : 2048); GRD.N = 2; GRD.T = COARSE ? (lowMem ? 1024 : 1792) : (strong ? 2560 : 2048); GRD.S = GRD.T * GRD.N;
     scene = new THREE.Scene(); camera = new THREE.PerspectiveCamera(baseFov(), innerWidth / innerHeight, .3, 1500); clock = new THREE.Clock();
     try { await document.fonts.load('800 40px Inter'); await document.fonts.load('900 40px Inter'); } catch (e) { }
     await step('Melukis tekstur dinding, genteng, dan bata…', 6); buildTextures(); buildMaterials(); buildNatureMaterials();
@@ -1986,8 +1986,8 @@ async function boot() {
     buildTajug(S); buildGapura(S); buildPuskesmas(S); buildBalai(S); buildBakso(S); buildMI(S); buildPlaza(S); buildPesantren(S);
     await step('Membangun rumah-rumah kampung…', 42); seed(808); LAYOUT.houses.forEach(h => buildHouse(S, h));
     await step('Menanam pohon kelapa, mangga, dan bambu…', 52); layoutTrees(); layoutPoles(); layoutDecor(); layoutCrowd(); buildProps(S);
-    await step('Melukis aspal, marka, selokan, dan sawah…', 62); const gcanvas = buildGroundCanvas();
-    const gm = new THREE.Mesh(new THREE.PlaneBufferGeometry(GRD.w, GRD.h), makeGroundMaterial(gcanvas)); gm.rotation.x = -Math.PI / 2; gm.position.set(GRD.x0 + GRD.w / 2, 0, GRD.z0 + GRD.h / 2); gm.receiveShadow = true; ROOT_STATIC.add(gm); GROUND_MESH = gm;
+    await step('Melukis aspal, marka, selokan, dan sawah…', 62); const tw = GRD.w / GRD.N, th = GRD.h / GRD.N; GROUND_MESH = [];
+    for (let iz = 0; iz < GRD.N; iz++) for (let ix = 0; ix < GRD.N; ix++) { const gm = new THREE.Mesh(new THREE.PlaneBufferGeometry(tw, th), makeGroundMaterial(buildGroundCanvas(ix, iz))); gm.rotation.x = -Math.PI / 2; gm.position.set(GRD.x0 + tw * (ix + .5), 0, GRD.z0 + th * (iz + .5)); gm.receiveShadow = true; ROOT_STATIC.add(gm); GROUND_MESH.push(gm); await frameWait(); }
     const outer = new THREE.Mesh(new THREE.PlaneBufferGeometry(3000, 3000), new THREE.MeshBasicMaterial({ color: lin('#74834a') })); outer.rotation.x = -Math.PI / 2; outer.position.y = -.05; ROOT_STATIC.add(outer); outer.material.fog = true;
     await step('Memasang tiang listrik, bendera, dan umbul-umbul…', 72); buildPoles(S, ROOT_STATIC); buildFestive(S, ROOT_STATIC);
     for (const n of batchNames) { const b = S[n]; if (b.empty) continue; const m = new THREE.Mesh(b.toGeometry(), MAT[n]); m.castShadow = n !== 'win' && n !== 'door'; m.receiveShadow = true; ROOT_STATIC.add(m); }
